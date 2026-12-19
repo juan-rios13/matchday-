@@ -861,7 +861,11 @@ function toggleLeague(id){const i=S.leagues.indexOf(id);if(i>=0)S.leagues.splice
    ===================================================================== */
 const Live={
  B:'https://site.api.espn.com/apis/site/v2/sports/',
- async j(u){const c=new AbortController();const t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok){const e=new Error('HTTP '+r.status);e.http=true;throw e}return await r.json()}finally{clearTimeout(t)}},
+ async j(u){ /* one flaky request must not flip the whole app to sample: retry network errors, timeouts, 429 and 5xx with a short backoff */
+  for(let n=0;;n++){const c=new AbortController();const t=setTimeout(()=>c.abort(),12000);
+   try{const r=await fetch(u,{signal:c.signal});if(!r.ok){const e=new Error('HTTP '+r.status);e.http=r.status<500&&r.status!==429;e.status=r.status;throw e}return await r.json()}
+   catch(e){if(e&&e.http||n>=2)throw e;await new Promise(f=>setTimeout(f,400*(n+1)*(n+1)))}
+   finally{clearTimeout(t)}}},
  team(t,L){if(!t)return{key:L.sport+':tbd',sport:L.sport,league:L.id,name:'TBD',abbr:'TBD',color:'#7a8580'};const name=t.displayName||t.name||t.shortDisplayName||'TBD';return{key:L.sport+':'+slug(name),sport:L.sport,league:L.id,name,abbr:t.abbreviation||name.slice(0,3).toUpperCase(),color:t.color?'#'+String(t.color).replace('#',''):'#7a8580',logo:t.logo||(t.logos&&t.logos[0]&&t.logos[0].href)||'',extId:t.id?String(t.id):null}},
  ev(e,L){const c=(e.competitions&&e.competitions[0])||e,cs=c.competitors||[];const h=cs.find(x=>x.homeAway==='home')||cs[0],a=cs.find(x=>x.homeAway==='away')||cs[1];const s=c.status||e.status||{},ty=s.type||{};let state=ty.state||'pre',label='';
   if(/POSTPON|CANCEL|SUSPEND|ABANDON/.test(ty.name||'')){state='off';label=ty.shortDetail||'Postponed'}else if(state==='in')label=ty.shortDetail||s.displayClock||'Live';else if(state==='post')label=L.sport==='soccer'?(ty.shortDetail||'FT'):(ty.shortDetail||'Final');
@@ -966,7 +970,8 @@ const Data={mode:'',err:'',down:0,ever:false,
  async teamsLive(lid){const k='teams'+JSON.stringify([lid]),h=C.get(k);if(h&&Date.now()-h.t<36e5)return h.v;const v=await shared(k,()=>Live.teams(lid));C.set(k,{t:Date.now(),v});return v},
  async run(fn,...a){if(S.settings.source!=='sample'&&Date.now()>=this.down){const k=fn+JSON.stringify(a),h=C.get(k);if(h&&Date.now()-h.t<TTL[fn](a)){this.set('live');return h.v}
    try{const v=await shared(k,()=>Live[fn](...a));C.set(k,{t:Date.now(),v});this.ever=true;this.set('live');if(fn!=='teams')learn(fn==='match'?(v?[v.m]:[]):v&&v.flatMap&&fn==='standings'?v.flatMap(g=>g.rows):v);return v}
-   catch(e){if(e&&e.http)return fn==='match'?null:[];this.err=e&&e.name==='AbortError'?'The live feed timed out.':'This viewer blocks outside connections.';this.down=Date.now()+12e4;this.set('sample')}}
+   catch(e){if(e&&e.http)return fn==='match'?null:[];if(h){this.set('live');return h.v} /* keep the last real data rather than dropping to sample */
+    this.err=e&&e.name==='AbortError'?'The live feed timed out.':e&&e.status?'The live feed is busy (HTTP '+e.status+').':'This viewer blocks outside connections.';this.down=Date.now()+15e3;this.set('sample')}}
   else this.set('sample');return Sample[fn](...a)},
  set(m){if(this.mode!==m){this.mode=m;paintSrc()}},
  bust(){const t=ymd(new Date());for(const k of[...C.keys()])if(k.startsWith('match')||(k.startsWith('scoreboard')&&k.includes(t)))C.delete(k)},
@@ -1160,6 +1165,9 @@ addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(TITLES[v]&&
 async function tick(){if(!S.settings.refresh||document.hidden)return;Data.bust();if(!stack.length&&UI.view!=='following')render(true);const top=stack[stack.length-1];if(top&&top.type!=='alerts')paintSheet(top,true);checkAlerts().catch(()=>{})}
 setInterval(tick,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+addEventListener('online',()=>{Data.down=0;tick()});
+/* Showing sample scores? Try the live feed again on its own every 20 s until it connects. */
+setInterval(()=>{if(Data.mode==='sample'&&S.settings.source!=='sample'&&!document.hidden){Data.down=0;render(true)}},20000);
 function start(data){data=data||{};const h=location.hash.slice(1);UI.view=TITLES[h]?h:(TITLES[data.view]?data.view:'home');if(typeof data.day==='number')UI.day=data.day;if(data.filter)UI.filter=data.filter;if(data.league)UI.league=data.league;if(data.lseg)UI.lseg=data.lseg;
  const first=LEAGUES.find(L=>S.teams.some(t=>t.league===L.id))||LEAGUES[0];UI.open.add(first.id);
  render();checkAlerts().catch(()=>{});Sync.init()}
