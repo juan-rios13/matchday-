@@ -586,6 +586,49 @@ html,body{background:radial-gradient(90% 45% at 50% -5% in oklch,rgb(200 243 29 
 @media (prefers-reduced-motion:reduce){.ux-check circle,.ux-check path{stroke-dashoffset:0}}
 /* Audit fix: team badges carrying white letters get a 14% darker fill so the letters reach 4.5:1 */
 .dot[style*="color:#fff"],.crest[style*="color:#fff"]{background:color-mix(in oklch,var(--c,#777) 86%,#000)}
+/* Matchday button kit: styles. Paste at the end of the app's single <style> block. */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Async button: label -> spinner -> check (or cross); width never jumps */
+.bk-async{position:relative}
+.bk-async .bk-face{display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:opacity 150ms}
+.bk-async[data-state=busy] .bk-face,.bk-async[data-state=ok] .bk-face,.bk-async[data-state=fail] .bk-face{opacity:0}
+.bk-async .bk-icon{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(.6);transition:opacity 150ms,transform 300ms cubic-bezier(.3,1.5,.5,1)}
+.bk-async[data-state=busy] .bk-spin,.bk-async[data-state=ok] .bk-ok,.bk-async[data-state=fail] .bk-no{opacity:1;transform:none}
+.bk-spin svg{animation:bkSpin 800ms linear infinite}
+@keyframes bkSpin{to{transform:rotate(360deg)}}
+.bk-async[aria-busy=true]{cursor:progress}
+
+/* Shake on error */
+.bk-shake{animation:bkShake 360ms cubic-bezier(.36,.07,.19,.97)}
+@keyframes bkShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+.bk-invalid{box-shadow:0 0 0 2px rgba(255,82,82,.7)!important}
+
+/* Hold to fill: a lime fill sweeps across while the finger stays down */
+.bk-hold{position:relative;overflow:hidden;isolation:isolate}
+.bk-hold::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(255,82,82,.35);transform-origin:left;transform:scaleX(var(--bk-p,0))}
+.bk-hold.bk-armed{background:rgba(255,82,82,.16);color:#FF8A8A;border-color:rgba(255,82,82,.5)}
+
+/* Pop: follow stars burst on follow (not on unfollow) */
+.bk-pop svg{animation:bkPop 380ms cubic-bezier(.3,1.6,.5,1)}
+@keyframes bkPop{0%{transform:scale(.6)}50%{transform:scale(1.3)}100%{transform:none}}
+.bk-pop{position:relative}
+.bk-pop::before{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;pointer-events:none;
+  box-shadow:0 -16px 0 #C8F31D,14px -8px 0 #C8F31D,14px 8px 0 #C8F31D,0 16px 0 #C8F31D,-14px 8px 0 #C8F31D,-14px -8px 0 #C8F31D;animation:bkBurst 420ms ease-out forwards}
+@keyframes bkBurst{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(1.4)}}
+
+/* Bouncy switch: the thumb overshoots a little and settles */
+.sw::before{transition:transform 320ms cubic-bezier(.3,1.6,.5,1),background-color 200ms!important}
+.sw:active::before{width:calc(var(--bk-thumb,26px) + 6px)}
+
+/* Says why it's grey: looks disabled, still focusable and tappable for the reason */
+[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.bk-why{display:block;margin-top:4px;font-size:12px;color:var(--mute)}
+
+@media (prefers-reduced-motion:reduce){
+  .bk-shake,.bk-pop svg,.bk-pop::before,.bk-spin svg{animation:none!important}
+  .bk-hold::before{transition:none}
+}
 </style>
 </head>
 <body>
@@ -1376,6 +1419,7 @@ const runHooks = (list, ctx) => { for (const f of list) { try { f(ctx); } catch 
     clearTimeout(noteT); noteT = setTimeout(hideNote, 4000);
   }
   function hideNote() { note.classList.remove('show'); }
+  HOOK.confirm = confirm;   // shared with the button kit so there is one bar and one timer
   function syncFollowUI() {
     const on = k => S.teams.some(f => f.key === k);
     document.querySelectorAll('[data-ft]').forEach(x => { if (x.classList.contains('tb')) x.setAttribute('aria-pressed', on(x.dataset.ft)); else x.textContent = on(x.dataset.ft) ? 'Following ★' : 'Follow'; });
@@ -1513,13 +1557,7 @@ const runHooks = (list, ctx) => { for (const f of list) { try { f(ctx); } catch 
   HOOK.sheetAfter.push(({ sh }) => { if (sh && sh.el) { hookRows(sh.el); roll(sh.el); } });
   addEventListener('resize', () => document.querySelectorAll('[data-ux-fade]').forEach(fade));
 
-  /* Icon swap with blur + pulse to confirm, on every follow star and follow button */
-  HOOK.toggled.push(t => {
-    requestAnimationFrame(() => document.querySelectorAll(`[data-ft="${CSS.escape(t.key)}"],[data-ux-pick="${CSS.escape(t.key)}"]`).forEach(b => {
-      b.classList.remove('ux-swap', 'ux-pulse'); void b.offsetWidth; b.classList.add('ux-swap', 'ux-pulse');
-      setTimeout(() => b.classList.remove('ux-swap', 'ux-pulse'), 600);
-    }));
-  });
+  /* The follow star's blur-swap and pulse were replaced by the button kit's pop (one animation per tap). */
 
   /* Checkmark draw: the confirmation bar and "all caught up" draw their tick */
   const CHECK = '<svg class="ux-check" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" transform="rotate(-90 12 12)"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>';
@@ -1560,6 +1598,184 @@ const runHooks = (list, ctx) => { for (const f of list) { try { f(ctx); } catch 
     sh.el.setAttribute('aria-modal', 'true');
     if (h) sh.el.setAttribute('aria-label', h.textContent.trim());
     if (focusKey) { const el = find(sh.el, focusKey); if (el) el.focus({ preventScroll: true }); }
+  });
+})();
+
+/* Matchday button kit: one reusable version of each pattern, plus the wiring for this app.
+   Paste inside the app's <script> { } block, after the audit-fix layer and above
+   `const hot=window.claude&&window.claude.hot;`. No libraries. Uses HOOK from the shared hooks. */
+const BK = (() => {
+  'use strict';
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* Screen reader announcements, one polite live region for the whole app */
+  const live = document.createElement('div'); live.className = 'sr-only'; live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite');
+  document.body.append(live);
+  const announce = msg => { live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 30); };
+
+  /* Haptics. Android Chrome only: Safari on iPhone gives web pages no haptics API. */
+  const buzz = kind => { try { navigator.vibrate && navigator.vibrate(kind === 'error' ? [18, 40, 18] : kind === 'warn' ? 30 : 10); } catch (e) {} };
+
+  /* Async button: label -> spinner -> check or cross. Single-flight: a second tap while busy
+     does nothing, so a retry can never run twice at once. task() resolves true (ok) or false. */
+  const SPIN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-9-9"/></svg>';
+  const OK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const NO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const STATE = {};   // key -> { state, label }  so the answer survives the screen redrawing the button
+  const paint = key => document.querySelectorAll(`[data-bk-key="${key}"]`).forEach(b => {
+    const st = STATE[key];
+    if (st && st.state) { b.dataset.state = st.state; b.setAttribute('aria-label', st.label); if (st.state === 'busy') b.setAttribute('aria-busy', 'true'); else b.removeAttribute('aria-busy'); }
+    else { delete b.dataset.state; b.removeAttribute('aria-busy'); b.setAttribute('aria-label', b.dataset.bkLabel); }
+  });
+  function asyncButton(btn, key, task, words) {
+    if (btn.dataset.bk) return; btn.dataset.bk = 'async'; btn.dataset.bkKey = key;
+    const label = btn.dataset.bkLabel = btn.textContent.trim();
+    btn.classList.add('bk-async');
+    btn.innerHTML = `<span class="bk-face"></span><span class="bk-icon bk-spin" aria-hidden="true">${SPIN}</span><span class="bk-icon bk-ok" aria-hidden="true">${OK}</span><span class="bk-icon bk-no" aria-hidden="true">${NO}</span>`;
+    btn.querySelector('.bk-face').textContent = label;
+    paint(key);
+    btn.addEventListener('click', async e => {
+      e.stopPropagation(); e.preventDefault();
+      if (STATE[key] && STATE[key].state === 'busy') return;          // single-flight, even across redraws
+      STATE[key] = { state: 'busy', label: words.busy }; paint(key); announce(words.busy);
+      let ok = false;
+      try { ok = await Promise.all([task(), new Promise(r => setTimeout(r, 400))]).then(([v]) => v !== false); } catch (err) { ok = false; }
+      STATE[key] = { state: ok ? 'ok' : 'fail', label: ok ? words.ok : words.fail }; paint(key);
+      announce(ok ? words.ok : words.fail); buzz(ok ? 'success' : 'error');
+      if (!ok) document.querySelectorAll(`[data-bk-key="${key}"]`).forEach(b => shake(b));
+      setTimeout(() => { delete STATE[key]; paint(key); }, 1400);
+    }, true);
+  }
+
+  /* Shake on error, with the reason announced and the field marked invalid */
+  function shake(el, reason) {
+    if (!RM.matches) { el.classList.remove('bk-shake'); void el.offsetWidth; el.classList.add('bk-shake'); el.addEventListener('animationend', () => el.classList.remove('bk-shake'), { once: true }); }
+    if (reason) { el.setAttribute('aria-invalid', 'true'); el.classList.add('bk-invalid'); announce(reason); buzz('error');
+      setTimeout(() => { el.removeAttribute('aria-invalid'); el.classList.remove('bk-invalid'); }, 1600); }
+  }
+
+  /* Hold to confirm. Finger or mouse: hold 1.2 s while it fills; lift early and nothing happens.
+     Keyboard, VoiceOver and Switch Control can't hold, so for them a click arms it and a
+     second click within 4 s confirms. */
+  function holdButton(btn, { ms = 1200, arm = 'Tap again to confirm', label, onConfirm }) {
+    if (btn.dataset.bk) return; btn.dataset.bk = 'hold';
+    btn.classList.add('bk-hold'); btn.setAttribute('aria-label', label + ', hold or tap twice to confirm');
+    const text = btn.textContent;
+    let t0 = 0, raf = 0, armed = 0, held = false;
+    const set = p => btn.style.setProperty('--bk-p', p);
+    const stop = () => { cancelAnimationFrame(raf); t0 = 0; set(0); };
+    const fire = () => { stop(); disarm(); buzz('success'); onConfirm(); };
+    const disarm = () => { armed = 0; btn.classList.remove('bk-armed'); btn.textContent = text; };
+    btn.addEventListener('pointerdown', e => {
+      if (e.button) return; held = true; t0 = performance.now(); buzz('warn');
+      const step = now => { const p = Math.min(1, (now - t0) / ms); set(RM.matches ? (p < 1 ? 0 : 1) : p); if (p >= 1) { fire(); } else raf = requestAnimationFrame(step); };
+      raf = requestAnimationFrame(step);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => btn.addEventListener(t, () => { if (t0) { stop(); announce('Hold longer to confirm'); } }));
+    btn.addEventListener('contextmenu', e => e.preventDefault());
+    btn.addEventListener('click', e => {
+      e.stopPropagation(); e.preventDefault();
+      if (held && e.detail > 0) { held = false; return; }                // pointer path is handled by the hold
+      held = false;
+      if (armed && Date.now() - armed < 4000) return fire();
+      armed = Date.now(); btn.classList.add('bk-armed'); btn.textContent = arm; announce(arm); buzz('warn');
+      setTimeout(() => { if (armed && Date.now() - armed >= 4000) disarm(); }, 4100);
+    }, true);
+  }
+
+  /* Pop: favorite-style burst. Only when something is turned on. */
+  function pop(el) {
+    if (RM.matches || !el) return;
+    el.classList.remove('bk-pop'); void el.offsetWidth; el.classList.add('bk-pop');
+    setTimeout(() => el.classList.remove('bk-pop'), 450);
+  }
+
+  /* Undo bar: the same confirmation bar (and the same timer) the follow confirmations use */
+  function undo(title, sub, onUndo) {
+    HOOK.confirm(title, sub, () => { onUndo(); announce('Undone'); });
+    announce(title + '. Undo available.');
+  }
+
+  /* Says why it's grey: keeps the button focusable, marks it aria-disabled, and explains on tap */
+  function explainDisabled(btn, reason) {
+    btn.setAttribute('aria-disabled', 'true');
+    btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || btn.textContent.trim()) + ', unavailable: ' + reason);
+    btn.addEventListener('click', e => { if (btn.getAttribute('aria-disabled') !== 'true') return; e.stopPropagation(); e.preventDefault(); shake(btn); announce(reason);
+      const why = btn.parentElement.querySelector('.bk-why') || Object.assign(document.createElement('small'), { className: 'bk-why' }); why.textContent = reason; btn.parentElement.querySelector('div') ? btn.parentElement.querySelector('div').append(why) : btn.after(why); }, true);
+  }
+
+  return { announce, buzz, asyncButton, shake, holdButton, pop, undo, explainDisabled };
+})();
+
+/* ---------------- Wiring for Matchday, screen by screen ---------------- */
+(() => {
+  'use strict';
+  const inClaude = !!(window.claude && window.claude.use);
+
+  HOOK.after.push(() => {
+    const v = document.getElementById('view'); if (!v) return;
+
+    /* Every screen: the sample-data notice's Retry -> spinner, then check or cross */
+    v.querySelectorAll('.note [data-retry]').forEach(b => BK.asyncButton(b, 'retry', async () => {
+      Data.down = 0; Data.err = ''; C.clear(); await render(); return Data.mode === 'live';
+    }, { busy: 'Retrying the live feed', ok: 'Live scores connected', fail: 'Live feed still unavailable' }));
+
+    if (UI.view === 'following') {
+      /* Settings: Reset becomes hold to confirm, with Undo afterwards */
+      const reset = v.querySelector('[data-reset]');
+      if (reset) BK.holdButton(reset, { label: 'Reset', arm: 'Tap again', onConfirm: () => {
+        const before = JSON.stringify(S);
+        S = JSON.parse(JSON.stringify(DEF)); savePrefs(); setView('home');
+        BK.undo('Everything reset', 'Teams, leagues and alerts cleared.', () => { S = JSON.parse(before); savePrefs(); render(); });
+      } });
+      /* Team logos can't load inside Claude: say so instead of a switch that silently does nothing */
+      const logos = v.querySelector('[data-sw="logos"]');
+      if (logos && inClaude && !logos.dataset.bkWhy) { logos.dataset.bkWhy = '1'; BK.explainDisabled(logos, 'Logos only load on the hosted page, not inside Claude'); }
+    }
+  });
+
+  /* Sheets: Alerts "Clear" gets Undo */
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-clear-alerts]'); if (!b) return;
+    const keep = { alerts: S.alerts.slice(), unread: S.unread };
+    setTimeout(() => BK.undo('Alerts cleared', '', () => {
+      S.alerts = keep.alerts; S.unread = keep.unread; saveLocal(); paintBadge();
+      const top = stack[stack.length - 1]; if (top) paintSheet(top);
+    }), 0);
+  }, true);
+
+  /* Following: removing a team with its x gets Undo (the follow-star path already had one) */
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.mine button[data-rm]'); if (!b || !b.dataset.uxGo) return;   // after the collapse
+    const t = S.teams.find(x => x.key === b.dataset.rm); if (!t) return;
+    const at = S.teams.indexOf(t), copy = { ...t };
+    setTimeout(() => BK.undo(`Removed ${shortName(t.name)}`, '', () => {
+      if (!S.teams.some(x => x.key === copy.key)) { S.teams.splice(at, 0, copy); savePrefs(); }
+      if (UI.view === 'following') { paintMine(); paintFollowList(RT); } else render(true);
+    }), 0);
+  }, true);
+
+  /* Follow stars, follow buttons, league stars: pop + haptic when turned on */
+  HOOK.toggled.push(t => {
+    if (!S.teams.some(x => x.key === t.key)) return;
+    requestAnimationFrame(() => document.querySelectorAll(`[data-ft="${CSS.escape(t.key)}"] .star, .sheet [data-ft="${CSS.escape(t.key)}"]`).forEach(BK.pop));
+    BK.buzz('success');
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.star[data-fl]'); if (!b) return;
+    requestAnimationFrame(() => { if (b.getAttribute('aria-pressed') === 'true') { BK.pop(b); BK.buzz('success'); BK.announce('League followed'); } else BK.announce('League unfollowed'); });
+  });
+
+  /* Search: Go with no match shakes the field and says why */
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || !e.target || e.target.id !== 'q') return;
+    if (!document.querySelector('#flist .tb')) BK.shake(e.target.closest('.search') || e.target, e.target.value.trim() ? 'No team matches that search' : 'Type a team name first');
+  }, true);
+
+  /* Switches: announce the new state */
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.sw[role=switch]'); if (!b || b.getAttribute('aria-disabled') === 'true') return;
+    requestAnimationFrame(() => { BK.announce((b.getAttribute('aria-label') || 'Setting') + (b.getAttribute('aria-checked') === 'true' ? ' on' : ' off')); BK.buzz('success'); });
   });
 })();
 
