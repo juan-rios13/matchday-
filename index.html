@@ -894,7 +894,12 @@ function start(data){data=data||{};const h=location.hash.slice(1);UI.view=TITLES
   // returns to My Teams first and only then leaves the app (Android's start-destination rule).
   const _open = openSheet, _close = closeSheet;
   let pending = null;
+  // Deep link from the widget: #match/<league>/<event id> opens My Teams with that game on top,
+  // so Back closes the game and lands on My Teams.
+  const deep = /^#match\/([^/]+)\/([^/?#]+)$/.exec(location.hash);
+  if (deep) history.replaceState({ md: 'root' }, '', '#home');
   if (!history.state || !history.state.md) history.replaceState({ md: 'root' }, '', location.hash || '#home');   // Back always lands on a real tab
+  if (deep) setTimeout(() => openSheet('match', { league: decodeURIComponent(deep[1]), id: decodeURIComponent(deep[2]) }), 0);
   openSheet = function (type, args) {
     const sh = _open(type, args);
     history.pushState({ md: 'sheet', n: stack.length }, '');
