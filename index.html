@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#091747" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#091747" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0B0D0A" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0D0A" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,7 +13,7 @@
 <meta name="claude:search" content="A mobile-first soccer and American football score tracker in the style of FotMob and theScore. Follow teams and leagues to get a My Teams feed of live, upcoming and recent games, plus a scores feed by date, league tables, match pages with timelines, lineups and stats, and in-app score alerts. Dark pitch-green header with a thumb-friendly bottom tab bar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Poppins:wght@600;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:#f3f4f8;--card:#fff;--ink:#0e1220;--mute:#667088;--line:#e6e9f1;--chip:#eceff6;--accent:#07795a;--me:#e8f6f0;--sel:#fff6dc;--pitch:#08795a;--on:#fff;--live:#e5262f;--star:#f2a900;--w:#1f9d55;--d:#8a93a8;--l:#d93a3a;--glass:rgba(243,244,248,.8);--shadow:0 1px 2px rgba(14,18,32,.04),0 10px 24px -14px rgba(14,18,32,.18);--glow:30%;--fb:Geist,system-ui,-apple-system,sans-serif;--fd:'Bricolage Grotesque',Geist,system-ui,sans-serif;--fm:'Geist Mono',ui-monospace,monospace}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a0d16;--card:#121724;--ink:#eef1f8;--mute:#8d96ae;--line:#212840;--chip:#1a2133;--accent:#3ddc97;--me:#102a21;--sel:#2b2512;--pitch:#34d399;--on:#04130c;--glass:rgba(10,13,22,.78);--shadow:0 1px 0 rgba(255,255,255,.04) inset,0 14px 30px -16px rgba(0,0,0,.7);--glow:42%}}
@@ -349,40 +349,7 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 /* toast */
 .toast{border-radius:20px;background:var(--ink);color:var(--bg)}
 </style>
-<style>
-/* Royal Sapphire glass: palette #091747 #0D2C8E #1746A2 #3B82F6 #7DB2FF #E6F0FF */
-:root:root:root{color-scheme:dark;--bg:#091747;--card:rgba(255,255,255,.085);--ink:#E6F0FF;--mute:rgba(214,230,255,.68);--line:rgba(255,255,255,.16);--chip:rgba(255,255,255,.12);--accent:#7DB2FF;--me:rgba(125,178,255,.16);--sel:rgba(125,178,255,.22);--pitch:#7DB2FF;--on:#091747;--live:#FF7185;--star:#FFD166;--w:#5EE0A0;--d:#9db6e6;--l:#FF7185;--glass:rgba(9,23,71,.55);--shadow:0 10px 30px -8px rgba(2,8,40,.55),inset 0 1px 0 rgba(255,255,255,.22);--glow:55%}
-html{background:#091747}
-body{background:transparent}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 40% at 10% 6%,rgba(59,130,246,.75),transparent 70%),radial-gradient(55% 38% at 96% 32%,rgba(23,70,162,.95),transparent 70%),radial-gradient(70% 45% at 6% 88%,rgba(13,44,142,1),transparent 70%),radial-gradient(40% 28% at 88% 96%,rgba(125,178,255,.35),transparent 70%),#091747}
-.card,.tb,.chip,.dates button,.seg,.search input,.note,.stat,.set,.hero0,.mine button{-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
-.card,.tb,.chip,.dates button,.search input,.note{background:var(--card);border:1px solid rgba(255,255,255,.2);box-shadow:var(--shadow)}
-.seg{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
-.seg button[aria-pressed=true]{background:rgba(125,178,255,.28);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
-.dates button[aria-pressed=true]{background:rgba(125,178,255,.3);border-color:rgba(255,255,255,.55);color:#fff;box-shadow:0 0 22px rgba(59,130,246,.55),inset 0 1px 0 rgba(255,255,255,.35)}
-.dates button[aria-pressed=true] small{color:#fff;opacity:.8}
-.top,.tabs,.sheet .bar{border-color:rgba(255,255,255,.2)}
-.tabs{box-shadow:0 14px 34px -8px rgba(2,8,40,.7),inset 0 1px 0 rgba(255,255,255,.25)}
-.tabs button[aria-current=page]{background:rgba(125,178,255,.24);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
-.sheet{background:radial-gradient(60% 30% at 10% 0%,rgba(59,130,246,.6),transparent 70%),radial-gradient(55% 30% at 100% 40%,rgba(23,70,162,.9),transparent 70%),#091747}
-.m{border-top-color:rgba(255,255,255,.12)}
-.m:active,.tb:active,.lg:active{background:rgba(255,255,255,.1)}
-.crest{box-shadow:inset 0 0 0 2px rgba(255,255,255,.28),0 0 0 1px rgba(255,255,255,.25)}
-.teamrow .crest{box-shadow:0 0 0 2px #091747,0 0 0 4px color-mix(in srgb,var(--c) 80%,#fff),0 0 18px color-mix(in srgb,var(--c) 55%,transparent)}
-.teamrow .crest.add{background:rgba(255,255,255,.12);color:#E6F0FF;box-shadow:0 0 0 2px #091747,0 0 0 4px rgba(255,255,255,.35)}
-.dot{box-shadow:0 0 0 1.5px rgba(255,255,255,.45)}
-.st.in{color:#FFB3BD;background:rgba(255,113,133,.2);box-shadow:0 0 14px rgba(255,113,133,.35)}
-.src.live i{background:var(--live);box-shadow:0 0 0 3px rgba(255,113,133,.3)}
-.btn,.note button{background:linear-gradient(180deg,#A9CBFF,#7DB2FF);color:#091747;font-weight:700;box-shadow:0 8px 20px -6px rgba(59,130,246,.7),inset 0 1px 0 rgba(255,255,255,.6)}
-.btn.ghost{background:rgba(255,255,255,.14);color:#E6F0FF;box-shadow:none}
-.sw[aria-checked=true]{background:#3B82F6}
-.hero0{background:linear-gradient(135deg,rgba(13,44,142,.85),rgba(23,70,162,.7) 60%,rgba(59,130,246,.6));border:1px solid rgba(255,255,255,.25)}
-.hero0 .btn{background:#E6F0FF;color:#0D2C8E}
-.pitch{background:repeating-linear-gradient(#1746A2 0 44px,#1A4FB4 44px 88px);border-color:rgba(255,255,255,.22)}
-.toast{background:rgba(230,240,255,.94);color:#091747}
-.search input{color:#E6F0FF}.search input::placeholder{color:rgba(214,230,255,.72)}
-.sec h2,.top h1{text-shadow:0 2px 18px rgba(59,130,246,.45)}
-</style>
+
 <style>
 /* Matchday navigation upgrade: styles.
    Paste as the LAST <style> block in index.html (after the Royal Sapphire block).
@@ -520,6 +487,101 @@ body[data-view=home] .card:has(.st.in){box-shadow:0 0 0 1px rgba(255,113,133,.55
 .tl .r{border-top-color:transparent}
 .tl .mn{position:relative;justify-self:center;min-width:40px;padding:3px 8px;border-radius:999px;background:#12348F;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
 .tl .ht{position:relative;margin:4px 0;border-radius:999px;background:#12348F;box-shadow:0 0 0 1px rgba(255,255,255,.2);justify-self:center;width:max-content;margin-inline:auto;padding:4px 14px}
+</style>
+<style>
+/* Lime Court theme: near-black base, one lime accent, solid rounded cards, pill controls.
+   Replaces Royal Sapphire glass. Kept as the LAST style block so it also restyles the nav and UX layers. */
+:root:root:root{color-scheme:dark;--bg:#0B0D0A;--card:#161914;--ink:#F3F6EE;--mute:#9BA196;--line:rgba(255,255,255,.08);--chip:#20241D;--accent:#C8F31D;--me:rgba(200,243,29,.1);--sel:rgba(200,243,29,.14);--pitch:#C8F31D;--on:#0B0D0A;--live:#FF5252;--star:#C8F31D;--w:#7BD88F;--d:#8A9080;--l:#FF6B6B;--glass:rgba(11,13,10,.84);--shadow:inset 0 1px 0 rgba(255,255,255,.04),0 12px 26px -14px rgba(0,0,0,.7);--glow:40%;--fd:'Poppins',Geist,system-ui,sans-serif;--lime:#C8F31D;--raised:#1E221B}
+html,body{background:radial-gradient(90% 45% at 50% -5%,rgba(200,243,29,.08),transparent 70%),#0B0D0A}
+body::before{display:none}
+
+/* type */
+h1,h2,.sec h2,.top h1,.nav-lt{font-family:var(--fd);text-shadow:none!important;letter-spacing:-.015em}
+.nav-lt{font-weight:700}
+
+/* surfaces: solid, rounded, hairline edge, no blur */
+.card,.tb,.dates button,.search input,.note,.ux-fold,.stat,.mine button{background:var(--card);border:1px solid rgba(255,255,255,.06);box-shadow:var(--shadow);-webkit-backdrop-filter:none;backdrop-filter:none}
+.card{border-radius:26px}
+.m{border-top-color:rgba(255,255,255,.06)}
+.m:active,.tb:active,.lg:active{background:var(--raised)}
+.lg{color:var(--mute)}
+
+/* header and round icon buttons */
+.top.nav-compact,.sheet .bar{background:rgba(11,13,10,.86);border-color:rgba(255,255,255,.06)}
+.ib,.sheet .bar .ib{width:44px;height:44px;border-radius:50%;background:var(--raised);border:1px solid rgba(255,255,255,.08);color:var(--ink)}
+.src{background:var(--raised);border:1px solid rgba(255,255,255,.08);color:var(--ink)}
+.src.live i{background:var(--lime);box-shadow:0 0 0 3px rgba(200,243,29,.25)}
+
+/* pills: outline at rest, lime when chosen */
+.chip{background:transparent;border:1px solid rgba(255,255,255,.16);color:var(--ink);box-shadow:none}
+.chip[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#0B0D0A}
+.seg{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:999px;padding:4px}
+.seg button{border-radius:999px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--lime);color:#0B0D0A;box-shadow:none}
+
+/* date picker: day cards, the chosen day gets a white disc and a lime dot */
+.dates button{border-radius:20px;color:var(--mute)}
+.dates button b{color:var(--ink)}
+.dates button[aria-pressed=true]{position:relative;background:var(--raised);border:1px solid rgba(200,243,29,.55);color:var(--ink);box-shadow:none}
+.dates button[aria-pressed=true] small{color:var(--ink);opacity:1}
+.dates button[aria-pressed=true] b{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fff;color:#0B0D0A;font-size:17px}
+.dates button[aria-pressed=true]::before{content:"";position:absolute;bottom:3px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--lime);z-index:1}
+
+/* team row: story rings */
+.teamrow .crest{box-shadow:0 0 0 2px #0B0D0A,0 0 0 4px var(--lime)}
+.teamrow .crest.add{background:var(--raised);color:var(--ink);box-shadow:0 0 0 2px #0B0D0A,0 0 0 4px rgba(255,255,255,.18)}
+.crest{box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+.dot{box-shadow:0 0 0 1.5px rgba(255,255,255,.18)}
+
+/* live: a red pill with a camera-style dot */
+.st.in{color:#FF7A7A;background:rgba(255,82,82,.14);box-shadow:none}
+body[data-view=home] .card:has(.st.in){box-shadow:0 0 0 1px rgba(255,82,82,.45),0 0 26px -8px rgba(255,82,82,.5),var(--shadow)}
+.mh .stt.in{background:var(--live);color:#fff}
+
+/* buttons */
+.btn,.note button{background:var(--lime);color:#0B0D0A;font-weight:700;border-radius:999px;box-shadow:none}
+.btn.ghost{background:var(--raised);color:var(--ink);border:1px solid rgba(255,255,255,.1)}
+.sw[aria-checked=true]{background:var(--lime)}
+.ux-more-btn{color:var(--lime);border-top-color:rgba(255,255,255,.06)}
+
+/* floating dock: dark pill, the current tab is a lime pill */
+.tabs{background:rgba(24,27,22,.92);border:1px solid rgba(255,255,255,.08);box-shadow:0 16px 34px -10px rgba(0,0,0,.8);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.tabs button{color:var(--mute)}
+.tabs button[aria-current=page]{background:var(--lime);color:#0B0D0A;box-shadow:none}
+.tabs button[aria-current=page] svg{fill:none}
+
+/* sheets */
+.sheet{background:radial-gradient(90% 30% at 50% 0%,rgba(200,243,29,.06),transparent 70%),#0B0D0A}
+.pitch{background:repeating-linear-gradient(#1B3313 0 44px,#1F3A16 44px 88px);border-color:rgba(200,243,29,.18)}
+
+/* empty state */
+.hero0{background:linear-gradient(160deg,#1C2117,#141711);border:1px solid rgba(200,243,29,.18)}
+.hero0 h2{color:var(--ink)}
+.hero0 .btn.ux-ghost{background:transparent;color:var(--ink);border:1px solid rgba(255,255,255,.25)}
+.ux-pick{background:var(--raised);border:1px solid rgba(255,255,255,.12);color:var(--ink)}
+
+/* notices, toasts, menus */
+.note .ux-ic{background:rgba(200,243,29,.12);color:var(--lime)}
+.note button{background:transparent;color:var(--lime);border:1px solid rgba(200,243,29,.5)}
+.toast{background:#F3F6EE;color:#0B0D0A}
+.toast.ux-peak{background:var(--lime);color:#0B0D0A;box-shadow:0 12px 40px -6px rgba(200,243,29,.55)}
+.ux-note{background:#F3F6EE;color:#0B0D0A}
+.ux-note i{background:var(--lime);color:#0B0D0A}
+.ux-note button{background:rgba(11,13,10,.08);color:#0B0D0A}
+.nav-menu{background:rgba(24,27,22,.96);border-color:rgba(255,255,255,.1)}
+.nav-menu button:active,.nav-menu button:focus-visible{background:rgba(200,243,29,.14)}
+.ux-load{background:linear-gradient(90deg,transparent,#C8F31D 35%,#F3F6EE 50%,#C8F31D 65%,transparent);background-size:200% 100%}
+.ux-dim{background:rgba(0,0,0,.7)}
+.ux-fold>summary svg{color:var(--lime);opacity:1}
+.ux-hint b{color:var(--lime)}
+
+/* connected lines in lime */
+.card>.form::before,.tl::before{background:rgba(200,243,29,.4)}
+.card>.form .f{box-shadow:0 0 0 3px #161914}
+.tl .mn,.tl .ht{background:var(--raised);box-shadow:0 0 0 1px rgba(200,243,29,.35);color:var(--ink)}
+.search input{color:var(--ink);border-radius:999px}
+.search input::placeholder{color:var(--mute)}
+.mh .score{font-family:var(--fb)}
 </style>
 
 <button class="toast" id="toast" aria-live="assertive"></button>
