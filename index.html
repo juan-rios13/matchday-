@@ -354,7 +354,7 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .chip,.seg button,.btn,.note button,.mine button{min-height:44px}
 .tb .star{width:44px;height:44px;margin:-4px -8px -4px 0}
 .sw,.src,.ux-more-btn{position:relative}
-.sw::after,.src::after{content:"";position:absolute;inset:-8px}
+.sw::before,.src::after{content:"";position:absolute;inset:-8px}   /* larger tap area; ::after is the switch knob */
 
 /* Proximity: a heading sits close to the content it labels, far from the content above */
 .sec{margin:30px 20px 8px}
@@ -605,7 +605,7 @@ html,body{background:radial-gradient(90% 45% at 50% -5% in oklch,rgb(200 243 29 
 .bk-invalid{box-shadow:0 0 0 2px rgba(255,82,82,.7)!important}
 
 /* Hold to fill: a lime fill sweeps across while the finger stays down */
-.bk-hold{position:relative;overflow:hidden;isolation:isolate}
+.bk-hold{position:relative;overflow:hidden;isolation:isolate;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .bk-hold::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(255,82,82,.35);transform-origin:left;transform:scaleX(var(--bk-p,0))}
 .bk-hold.bk-armed{background:rgba(255,82,82,.16);color:#FF8A8A;border-color:rgba(255,82,82,.5)}
 
@@ -618,8 +618,9 @@ html,body{background:radial-gradient(90% 45% at 50% -5% in oklch,rgb(200 243 29 
 @keyframes bkBurst{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(1.4)}}
 
 /* Bouncy switch: the thumb overshoots a little and settles */
-.sw::before{transition:transform 320ms cubic-bezier(.3,1.6,.5,1),background-color 200ms!important}
-.sw:active::before{width:calc(var(--bk-thumb,26px) + 6px)}
+.sw::after{transition:transform 320ms cubic-bezier(.3,1.6,.5,1),width 180ms cubic-bezier(.2,.8,.2,1)!important}
+.sw:active::after{width:32px}
+.sw[aria-checked=true]:active::after{transform:translateX(16px)}
 
 /* Says why it's grey: looks disabled, still focusable and tappable for the reason */
 [aria-disabled=true]{opacity:.45;cursor:not-allowed}
@@ -643,8 +644,10 @@ html[data-dir=back]::view-transition-new(root){animation-name:uxIn-fade-back}
 @keyframes uxIn-fade-back{from{opacity:0;transform:translateX(-14px)}}
 .ux-in{animation:uxRise 300ms cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--ux-i,0) * 25ms)}
 @keyframes uxRise{from{opacity:0;transform:translateY(10px)}}
-body[data-view=home] .st.in{animation:uxLive 2.4s ease-in-out infinite}
-@keyframes uxLive{0%,100%{box-shadow:0 0 0 0 rgb(255 82 82 / 0)}50%{box-shadow:0 0 0 5px rgb(255 82 82 / .18)}}
+body[data-view=home] .st.in{position:relative}
+body[data-view=home] .st.in::after{content:"";position:absolute;inset:-5px;border-radius:999px;box-shadow:0 0 0 5px rgb(255 82 82 / .18);opacity:0;pointer-events:none;will-change:opacity,transform;animation:uxLive 2.4s ease-in-out infinite}
+@keyframes uxLive{0%,100%{opacity:0;transform:scale(.92)}50%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){body[data-view=home] .st.in::after{animation:none;opacity:0}}
 .m.ux-goal{animation:uxGoal 900ms ease-out}
 @keyframes uxGoal{0%{background:rgb(200 243 29 / .28)}100%{background:transparent}}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
@@ -1184,11 +1187,13 @@ const runHooks = (list, ctx) => { for (const f of list) { try { f(ctx); } catch 
     if (!swap) return _setView(v, anchor);
     const order = ['home', 'scores', 'leagues', 'following'];
     document.documentElement.dataset.dir = order.indexOf(v) > order.indexOf(UI.view) ? 'fwd' : 'back';
-    document.startViewTransition(() => new Promise(done => {
+    HOOK.inVT = true;                               // rows don't also ease in during the crossfade
+    const vt = document.startViewTransition(() => new Promise(done => {
       HOOK.after.push(function once() { setTimeout(() => { const k = HOOK.after.indexOf(once); if (k >= 0) HOOK.after.splice(k, 1); }); done(); });
       _setView(v, anchor);
       setTimeout(done, 250);                       // never hold the screen longer than this
     }));
+    vt.finished.finally(() => { HOOK.inVT = false; });
   };
 
   /* ---------- 4. Real history: Android back, iOS edge swipe, browser back ---------- */
@@ -1696,7 +1701,8 @@ const BK = (() => {
       let ok = false;
       try { ok = await Promise.all([task(), new Promise(r => setTimeout(r, 400))]).then(([v]) => v !== false); } catch (err) { ok = false; }
       STATE[key] = { state: ok ? 'ok' : 'fail', label: ok ? words.ok : words.fail }; paint(key);
-      announce(ok ? words.ok : words.fail); buzz(ok ? 'success' : 'error');
+      if (ok && words.okBar) HOOK.confirm(words.ok, words.okBar); else announce(ok ? words.ok : words.fail);
+      buzz(ok ? 'success' : 'error');
       if (!ok) document.querySelectorAll(`[data-bk-key="${key}"]`).forEach(b => shake(b));
       setTimeout(() => { delete STATE[key]; paint(key); }, 1400);
     }, true);
@@ -1714,24 +1720,23 @@ const BK = (() => {
      second click within 4 s confirms. */
   function holdButton(btn, { ms = 1200, arm = 'Tap again to confirm', label, onConfirm }) {
     if (btn.dataset.bk) return; btn.dataset.bk = 'hold';
-    btn.classList.add('bk-hold'); btn.setAttribute('aria-label', label + ', hold or tap twice to confirm');
+    btn.classList.add('bk-hold'); btn.setAttribute('aria-label', label + ', hold, or tap twice, to confirm');
     const text = btn.textContent;
-    let t0 = 0, raf = 0, armed = 0, held = false;
+    let t0 = 0, raf = 0, armed = 0, filled = false;
     const set = p => btn.style.setProperty('--bk-p', p);
     const stop = () => { cancelAnimationFrame(raf); t0 = 0; set(0); };
-    const fire = () => { stop(); disarm(); buzz('success'); onConfirm(); };
+    const fire = (byHold) => { stop(); disarm(); filled = !!byHold; buzz('success'); onConfirm(); };
     const disarm = () => { armed = 0; btn.classList.remove('bk-armed'); btn.textContent = text; };
     btn.addEventListener('pointerdown', e => {
-      if (e.button) return; held = true; t0 = performance.now(); buzz('warn');
-      const step = now => { const p = Math.min(1, (now - t0) / ms); set(RM.matches ? (p < 1 ? 0 : 1) : p); if (p >= 1) { fire(); } else raf = requestAnimationFrame(step); };
+      if (e.button) return; filled = false; t0 = performance.now(); buzz('warn');
+      const step = now => { const p = Math.min(1, (now - t0) / ms); set(RM.matches ? (p < 1 ? 0 : 1) : p); if (p >= 1) { fire(true); } else raf = requestAnimationFrame(step); };
       raf = requestAnimationFrame(step);
     });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => btn.addEventListener(t, () => { if (t0) { stop(); announce('Hold longer to confirm'); } }));
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => btn.addEventListener(t, () => { if (t0) stop(); }));   // a quick tap falls through to click below
     btn.addEventListener('contextmenu', e => e.preventDefault());
     btn.addEventListener('click', e => {
       e.stopPropagation(); e.preventDefault();
-      if (held && e.detail > 0) { held = false; return; }                // pointer path is handled by the hold
-      held = false;
+      if (filled) { filled = false; return; }                          // the hold already confirmed
       if (armed && Date.now() - armed < 4000) return fire();
       armed = Date.now(); btn.classList.add('bk-armed'); btn.textContent = arm; announce(arm); buzz('warn');
       setTimeout(() => { if (armed && Date.now() - armed >= 4000) disarm(); }, 4100);
@@ -1747,8 +1752,7 @@ const BK = (() => {
 
   /* Undo bar: the same confirmation bar (and the same timer) the follow confirmations use */
   function undo(title, sub, onUndo) {
-    HOOK.confirm(title, sub, () => { onUndo(); announce('Undone'); });
-    announce(title + '. Undo available.');
+    HOOK.confirm(title, sub, () => { onUndo(); announce('Undone'); });   // the bar is a status region, so it announces itself
   }
 
   /* Says why it's grey: keeps the button focusable, marks it aria-disabled, and explains on tap */
@@ -1773,7 +1777,7 @@ const BK = (() => {
     /* Every screen: the sample-data notice's Retry -> spinner, then check or cross */
     v.querySelectorAll('.note [data-retry]').forEach(b => BK.asyncButton(b, 'retry', async () => {
       Data.down = 0; Data.err = ''; C.clear(); await render(); return Data.mode === 'live';
-    }, { busy: 'Retrying the live feed', ok: 'Live scores connected', fail: 'Live feed still unavailable' }));
+    }, { busy: 'Retrying the live feed', ok: 'Live scores connected', okBar: 'Showing real games now.', fail: 'Live feed still unavailable' }));
 
     if (UI.view === 'following') {
       /* Settings: Reset becomes hold to confirm, with Undo afterwards */
@@ -1842,14 +1846,15 @@ const BK = (() => {
   let first = true, picked = false;
   document.addEventListener('click', e => { if (e.target.closest('[data-day],[data-filter],[data-lg],[data-seg],[data-ux-pick]')) picked = true; }, true);
   HOOK.after.push(ctx => {
-    const go = (first || picked) && !RM.matches; first = false; picked = false;
+    const go = (first || picked) && !RM.matches && !HOOK.inVT; first = false; picked = false;
     if (!go) return;
     const v = document.getElementById('view'); if (!v) return;
     let i = 0;
     v.querySelectorAll(':scope > .sec, :scope > .card, :scope > .teamrow, :scope > .hero0, :scope > .note, .card > .m').forEach(el => {
-      if (i > 14 || el.getBoundingClientRect().top > innerHeight) return;   // only what's on screen
+      if (i > 14 || !el.getClientRects().length || el.getBoundingClientRect().top > innerHeight) return;   // only what's visible on screen (not rows hidden behind 'Show more')
       el.style.setProperty('--ux-i', i++); el.classList.remove('ux-in'); void el.offsetWidth; el.classList.add('ux-in');
-      el.addEventListener('animationend', () => el.classList.remove('ux-in'), { once: true });
+      const end = e => { if (e.target !== el) return; el.classList.remove('ux-in'); el.removeEventListener('animationend', end); };
+      el.addEventListener('animationend', end);
     });
   });
 })();
