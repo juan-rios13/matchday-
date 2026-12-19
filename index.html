@@ -82,7 +82,7 @@ main{max-width:640px;margin:0 auto;padding-bottom:calc(84px + env(safe-area-inse
 .sk{height:70px;margin:0 12px 1px;background:linear-gradient(90deg,var(--card),var(--chip),var(--card));background-size:200% 100%;animation:sk 1.2s infinite;border-radius:12px}
 @keyframes sk{to{background-position:-200% 0}}
 </style>
-<main id="view" aria-live="polite"></main>
+<main id="view"></main>
 
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 4px;scrollbar-width:none}
@@ -223,6 +223,7 @@ main{max-width:640px;margin:0 auto;padding-bottom:calc(84px + env(safe-area-inse
 .play .score{font-size:20px;font-weight:700}
 .toast{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:60;max-width:560px;margin:0 auto;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;border:0;background:var(--ink);color:var(--bg);box-shadow:0 8px 30px rgba(0,0,0,.3);text-align:left;transform:translateY(-140%);transition:transform .25s}
 .toast.show{transform:none}
+.toast:not(.show){visibility:hidden;transition:transform .25s,visibility 0s .25s}
 .toast b{display:block}.toast small{opacity:.8}
 .al{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:64px;padding:10px 14px;border:0;border-top:1px solid var(--line);background:none;text-align:left}
 .al small{color:var(--mute);display:block;font-size:13px}
@@ -632,6 +633,10 @@ html,body{background:radial-gradient(90% 45% at 50% -5% in oklch,rgb(200 243 29 
 
 @media (prefers-reduced-motion:reduce){.ux-check circle,.ux-check path{stroke-dashoffset:0}}
 </style>
+<style>
+/* Audit fix: team badges carrying white letters get a 14% darker fill so the letters reach 4.5:1 */
+.dot[style*="color:#fff"],.crest[style*="color:#fff"]{background:color-mix(in oklch,var(--c,#777) 86%,#000)}
+</style>
 
 <button class="toast" id="toast" aria-live="assertive"></button>
 
@@ -693,7 +698,7 @@ const STAR='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="
 const LOGO={ok:0,fail:0};
 const logoOn=()=>S.settings.logos!==false&&!(LOGO.fail>=3&&LOGO.ok===0);
 const img=t=>t&&t.logo&&/^https:\/\//.test(t.logo)&&logoOn()?`<img src="${esc(t.logo)}" alt="" loading="lazy" decoding="async">`:'';
-const txt=c=>{const h=String(c||'').replace('#','');if(h.length!==6)return'#fff';const n=parseInt(h,16);return(((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000)>150?'#101828':'#fff'};
+const txt=c=>{const h=String(c||'').replace('#','');if(h.length!==6)return'#fff';const n=parseInt(h,16),L=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)},Y=.2126*L(n>>16)+.7152*L((n>>8)&255)+.0722*L(n&255);return(1.05/(Y+.05))>=(Y+.05)/(.0118+.05)?'#fff':'#101828'};
 const dot=t=>`<i class="dot" style="--c:${esc(t.color)};color:${txt(t.color)}"><span class="ab">${esc(String(t.abbr||'').slice(0,3))}</span>${img(t)}</i>`;
 const BACK='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>';
 const BALL='<svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 7l4 3-1.5 5h-5L8 10z" fill="var(--card)"/></svg>';
@@ -890,7 +895,7 @@ const shortName=n=>SHORT[n]||n.replace(/^(AFC|FC)\s|\s(FC|SC|CF)$/g,'').replace(
 
 async function vScores(v,tok,soft){if(!soft){const days=[];for(let o=-7;o<=7;o++){const d=dayStart(o);days.push(`<button data-day="${o}" aria-pressed="${o===UI.day}"><small>${o===0?'Today':esc(d.toLocaleDateString([],{weekday:'short'}))}</small><b>${d.getDate()}</b></button>`)}
   v.innerHTML=`<div class="dates">${days.join('')}</div><div class="chips">${[['all','All'],['live','Live'],['soccer','Soccer'],['football','Football']].map(([k,l])=>`<button class="chip" data-filter="${k}" aria-pressed="${UI.filter===k}">${l}</button>`).join('')}</div><div id="list">${skel(6)}</div>`;
-  const sel=v.querySelector('.dates [aria-pressed=true]');if(sel)sel.parentElement.scrollLeft=sel.offsetLeft-sel.parentElement.clientWidth/2+29}
+  const sel=v.querySelector('.dates [aria-pressed=true]');if(sel)sel.parentElement.scrollLeft=sel.offsetLeft-sel.parentElement.clientWidth/2+sel.offsetWidth/2}
  const d=dayStart(UI.day),lids=LEAGUES.filter(L=>UI.filter==='all'||UI.filter==='live'||L.sport===UI.filter).map(L=>L.id);
  const res=await Promise.all(lids.map(l=>Data.run('scoreboard',l,ymd(d))));if(tok!==RT)return;
  let ms=res.flat();if(UI.filter==='live')ms=ms.filter(m=>m.state==='in');
@@ -1118,7 +1123,8 @@ function start(data){data=data||{};const h=location.hash.slice(1);UI.view=TITLES
     return sh;
   };
   closeSheet = function () {
-    if (history.state && history.state.md === 'sheet') history.back(); else _close();
+    const st = history.state;
+    if (st && st.md === 'sheet' && st.n === stack.length) history.back(); else _close();
   };
   setView = function (v, anchor) {
     const st = history.state || {};
@@ -1133,6 +1139,8 @@ function start(data){data=data||{};const h=location.hash.slice(1);UI.view=TITLES
   addEventListener('popstate', e => {
     const keep = e.state && e.state.md === 'sheet' ? e.state.n : 0;
     while (stack.length > keep) _close();
+    // Forward can land on a sheet entry whose sheet is gone: relabel it so Back and the back arrow stay in step
+    if (e.state && e.state.md === 'sheet' && stack.length < e.state.n) history.replaceState({ md: UI.view === 'home' ? 'root' : 'tab' }, '');
     if (pending && !stack.length) { const [v, a] = pending; pending = null; go(v, a); }
   });
 
@@ -1546,6 +1554,39 @@ function start(data){data=data||{};const h=location.hash.slice(1);UI.view=TITLES
     b.classList.add('ux-collapse');
     setTimeout(() => { b.dataset.uxGo = '1'; b.click(); }, 220);
   }, true);
+})();
+
+
+/* Audit fixes: keep focus through the 30-second refresh, name game/team pages, match the data pill's label */
+(() => {
+  'use strict';
+  const KEYS = ['m', 't', 'ft', 'day', 'filter', 'seg', 'lg', 'open', 'tab', 'go', 'rm', 'uxPick'];
+  const keyOf = el => { for (const k of KEYS) if (el.dataset && el.dataset[k] != null) return [k, el.dataset[k]]; return null; };
+  const find = (root, kv) => kv && root.querySelector(`[data-${kv[0].replace(/[A-Z]/g, c => '-' + c.toLowerCase())}="${CSS.escape(kv[1])}"]`);
+  const _render = render;
+  render = async function (soft) {
+    const v = document.getElementById('view'), a = document.activeElement;
+    const kv = soft && v && v.contains(a) && a !== v ? keyOf(a) : null;
+    try { return await _render.apply(this, arguments); }
+    finally {
+      if (kv) { const el = find(v, kv); if (el) el.focus({ preventScroll: true }); }
+      const src = document.getElementById('src'), sp = src && src.querySelector('span');
+      if (src && sp) src.setAttribute('aria-label', sp.textContent.trim() + ' data, open data settings');
+    }
+  };
+  const _paint = paintSheet;
+  paintSheet = async function (sh) {
+    const a = document.activeElement, kv = sh && sh.el && sh.el.contains(a) ? keyOf(a) : null;
+    try { return await _paint.apply(this, arguments); }
+    finally {
+      if (sh && sh.el) {
+        const h = sh.el.querySelector('.bar h2');
+        sh.el.setAttribute('aria-modal', 'true');
+        if (h) sh.el.setAttribute('aria-label', h.textContent.trim());
+        if (kv) { const el = find(sh.el, kv); if (el) el.focus({ preventScroll: true }); }
+      }
+    }
+  };
 })();
 
 const hot=window.claude&&window.claude.hot;
