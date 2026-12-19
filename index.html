@@ -730,6 +730,9 @@ small,.mini,.legend,.bk-why,.lg small,.st small,.tw,.ux-note small,.al small,.tl
 
 /* 17. Hang the quote marks */
 .prose,.prose p,.hero0 p,.ux-end{hanging-punctuation:first allow-end last}
+
+#ux-wsync small{word-break:break-all}
+#ux-wsync .btn{min-width:96px}
 </style>
 </head>
 <body>
@@ -1967,6 +1970,82 @@ const BK = (() => {
     });
     return r;
   };
+})();
+
+
+/* Widget sync: the hosted page shares your followed teams with the Home Screen widget.
+   It writes a small public JSON file (team names, codes, ESPN ids; nothing personal) to
+   jsonblob.com at an unguessable address that lives only in this browser and in your widget.
+   It only runs on the hosted page: inside Claude, outside connections are blocked. */
+(() => {
+  'use strict';
+  const API = 'https://jsonblob.com/api/jsonBlob/';
+  const KEY = 'md-widget-sync';
+  const inClaude = !!(window.claude && window.claude.use);
+  let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const payload = () => ({ app: 'matchday', v: 1, at: new Date().toISOString(),
+    teams: S.teams.slice(0, 12).map(t => ({ name: t.name, abbr: t.abbr || '', sport: t.sport, league: t.league, espn: lg(t.league).espn || '', id: t.extId ? String(t.extId) : null, color: t.color || '' })) });
+  const idFrom = s => { const m = /([0-9a-f]{12,}(?:-[0-9a-f-]+)?)\s*$/i.exec(String(s || '').trim().replace(/\/+$/, '')); return m ? m[1] : null; };
+
+  async function create() {
+    const r = await fetch(API.slice(0, -1), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload()) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const id = idFrom(r.headers.get('Location')) || idFrom(r.headers.get('X-jsonblob'));
+    if (!id) throw new Error('no id');
+    st = { id, last: Date.now(), err: '' }; save(); return id;
+  }
+  async function push() {
+    if (inClaude || !st.id) return;
+    try {
+      const r = await fetch(API + st.id, { method: 'PUT', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload()) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      st.last = Date.now(); st.err = '';
+    } catch (e) { st.err = 'Couldn\u2019t reach the sync service'; }
+    save(); paintRow();
+  }
+  let t = 0; const soon = () => { clearTimeout(t); t = setTimeout(push, 1500); };
+  const _savePrefs = savePrefs;
+  savePrefs = function () { const r = _savePrefs.apply(this, arguments); soon(); return r; };
+
+  /* Settings row: status, Connect, and the code to send for the widget */
+  const ago = ms => { const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; };
+  function paintRow() {
+    const row = document.getElementById('ux-wsync'); if (!row) return;
+    const small = row.querySelector('small'), box = row.querySelector('.ux-ws-actions');
+    if (inClaude) { small.textContent = 'Works on the hosted page only. Open Matchday from its web address to connect.'; box.innerHTML = ''; return; }
+    if (!st.id) {
+      small.textContent = st.err || 'Share the teams you follow with your Home Screen widget.';
+      box.innerHTML = '<button class="btn" type="button" data-ws="connect">Connect</button>';
+    } else {
+      small.textContent = (st.err ? st.err + '. ' : 'Synced ' + ago(st.last || Date.now()) + '. ') + 'Widget code: ' + st.id;
+      box.innerHTML = '<button class="btn ghost" type="button" data-ws="copy">Copy code</button>';
+    }
+  }
+  HOOK.after.push(() => {
+    if (UI.view !== 'following') return;
+    const card = document.querySelector('#view .ux-fold > .card'); if (!card || document.getElementById('ux-wsync')) return;
+    const row = document.createElement('div'); row.className = 'set'; row.id = 'ux-wsync';
+    row.innerHTML = '<div><b>Home Screen widget</b><small></small></div><span class="ux-ws-actions"></span>';
+    const reset = card.querySelector('[data-reset]'); (reset ? reset.closest('.set') : null) ? card.insertBefore(row, reset.closest('.set')) : card.append(row);
+    paintRow();
+  });
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-ws]'); if (!b) return;
+    e.stopPropagation();
+    if (b.dataset.ws === 'connect') {
+      if (b.getAttribute('aria-busy') === 'true') return;
+      b.setAttribute('aria-busy', 'true'); b.textContent = 'Connecting…';
+      try { await create(); HOOK.confirm('Widget sync is on', 'Copy the widget code and send it to Claude once.'); }
+      catch (err) { st.err = 'Couldn\u2019t create the sync file (' + err.message + ')'; save(); BK.shake(b, 'Couldn\u2019t connect. Try again later.'); }
+      paintRow();
+    } else if (b.dataset.ws === 'copy') {
+      try { await navigator.clipboard.writeText(st.id); b.textContent = 'Copied'; BK.announce('Widget code copied'); HOOK.buzz('success'); }
+      catch (err) { b.textContent = 'Select the code above'; }
+      setTimeout(() => { if (b.isConnected) b.textContent = 'Copy code'; }, 1600);
+    }
+  });
+  if (st.id) setTimeout(push, 3000);   // refresh the shared copy once per visit
 })();
 
 const hot=window.claude&&window.claude.hot;
