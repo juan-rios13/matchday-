@@ -583,6 +583,55 @@ body[data-view=home] .card:has(.st.in){box-shadow:0 0 0 1px rgba(255,82,82,.45),
 .search input::placeholder{color:var(--mute)}
 .mh .score{font-family:var(--fb)}
 </style>
+<style>
+/* Matchday craft layer: nested radii, OKLCH gradients, edge fades, icon swaps, odometer scores,
+   drawn checkmarks, collapse on remove. Paste as the LAST <style> block (after Lime Court). */
+
+/* Nested rounded corners: inner radius = outer radius - padding */
+.tg .tb{border-radius:16px}                 /* card 26 - grid padding 10 */
+.note .ux-ic{border-radius:6px}             /* notice 16 - padding 10 */
+.ux-note button{border-radius:8px}          /* bar 18 - padding 10 */
+.tabs button{border-radius:22px}            /* dock 28 - padding 6 */
+.nav-menu button{border-radius:16px}        /* menu 22 - padding 6 */
+
+/* Gradients interpolated in OKLCH so they never go grey in the middle */
+html,body{background:radial-gradient(90% 45% at 50% -5% in oklch,rgb(200 243 29 / .08),transparent 70%),#0B0D0A}
+.hero0{background:linear-gradient(160deg in oklch,#1C2117,#141711)}
+.ux-load{background:linear-gradient(90deg in oklch,transparent,#C8F31D 35%,#F3F6EE 50%,#C8F31D 65%,transparent);background-size:200% 100%}
+
+/* Edge fades on sideways rows: only the side with more to scroll fades, so the peeking
+   card (closure) stays visible and the first card at rest is never faded */
+.ux-fade-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.ux-fade-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
+.ux-fade-l.ux-fade-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+
+/* Icon swap with blur + pulse to confirm: the follow star blurs out and resolves, with a lime ring */
+.ux-swap svg{animation:uxSwap 320ms cubic-bezier(.2,.8,.2,1)}
+@keyframes uxSwap{0%{filter:blur(4px);opacity:.2;transform:scale(.7)}60%{filter:blur(0);opacity:1;transform:scale(1.18)}100%{transform:none}}
+.ux-pulse{position:relative}
+.ux-pulse::after{content:"";position:absolute;inset:-2px;border-radius:inherit;box-shadow:0 0 0 0 rgb(200 243 29 / .55);animation:uxPulse 520ms ease-out forwards;pointer-events:none}
+@keyframes uxPulse{to{box-shadow:0 0 0 12px rgb(200 243 29 / 0)}}
+
+/* Number odometer: a changed score rolls the old value up and the new one in */
+.ux-odo{display:inline-grid;overflow:hidden;vertical-align:bottom;height:1.15em;line-height:1.15em}
+.ux-odo>span{grid-area:1/1}
+.ux-odo .o-old{animation:uxOut 380ms cubic-bezier(.2,.8,.2,1) forwards}
+.ux-odo .o-new{animation:uxIn 380ms cubic-bezier(.2,.8,.2,1)}
+@keyframes uxOut{to{transform:translateY(-100%);opacity:0}}
+@keyframes uxIn{from{transform:translateY(100%);opacity:0}}
+
+/* Checkmark draw: the circle closes, then the tick draws */
+.ux-check{display:block}
+.ux-check circle{stroke-dasharray:63;stroke-dashoffset:63;animation:uxDraw 320ms ease-out forwards}
+.ux-check path{stroke-dasharray:16;stroke-dashoffset:16;animation:uxDraw 220ms 240ms ease-out forwards}
+@keyframes uxDraw{to{stroke-dashoffset:0}}
+
+/* Delete collapse: a removed team chip folds away and its row closes the gap */
+.mine button.ux-collapse{overflow:hidden;animation:uxCollapse 220ms cubic-bezier(.4,0,.2,1) forwards}
+@keyframes uxCollapse{to{max-width:0;padding-left:0;padding-right:0;margin-left:-8px;opacity:0;border-width:0}}
+
+@media (prefers-reduced-motion:reduce){.ux-check circle,.ux-check path{stroke-dashoffset:0}}
+</style>
 
 <button class="toast" id="toast" aria-live="assertive"></button>
 
@@ -1425,6 +1474,78 @@ function start(data){data=data||{};const h=location.hash.slice(1);UI.view=TITLES
     UI.q = ''; e.target.value = ''; e.target.blur();
     paintMine(); paintFollowList(RT);
   });
+})();
+
+/* Matchday craft layer: behaviour. Paste inside the app's <script> { } block, after the other
+   layers and above `const hot=window.claude&&window.claude.hot;`. No libraries.
+   Nothing here adds a new gesture: it only adds motion to taps and data changes, so it cannot
+   collide with swipe-back, Match-tab swipes, the date strip or long-press shortcuts. */
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* Edge fades: watch each sideways row and fade only the side that has more content */
+  const fade = el => {
+    const max = el.scrollWidth - el.clientWidth;
+    el.classList.toggle('ux-fade-l', max > 2 && el.scrollLeft > 2);
+    el.classList.toggle('ux-fade-r', max > 2 && el.scrollLeft < max - 2);
+  };
+  const hookRows = root => root.querySelectorAll('.dates,.chips,.teamrow').forEach(el => {
+    if (!el.dataset.uxFade) { el.dataset.uxFade = '1'; el.addEventListener('scroll', () => fade(el), { passive: true }); }
+    fade(el); requestAnimationFrame(() => fade(el));
+  });
+
+  /* Number odometer: remember each score and roll the ones that changed since the last paint */
+  const last = new Map();
+  const roll = root => {
+    for (const row of root.querySelectorAll('.m[data-m]')) {
+      row.querySelectorAll('.score').forEach((sc, i) => {
+        const key = row.dataset.m + ':' + i, now = sc.textContent.trim(), was = last.get(key);
+        last.set(key, now);
+        if (RM.matches || was == null || was === '' || now === '' || was === now) return;
+        sc.innerHTML = `<span class="ux-odo"><span class="o-old" aria-hidden="true"></span><span class="o-new"></span></span>`;
+        sc.querySelector('.o-old').textContent = was; sc.querySelector('.o-new').textContent = now;
+      });
+    }
+  };
+
+  const _render = render;
+  render = async function () {
+    try { return await _render.apply(this, arguments); }
+    finally { const v = $('#view'); if (v) { hookRows(v); roll(v); } }
+  };
+  const _paintSheet = paintSheet;
+  paintSheet = async function (sh) {
+    try { return await _paintSheet.apply(this, arguments); }
+    finally { if (sh && sh.el) { hookRows(sh.el); roll(sh.el); } }
+  };
+  addEventListener('resize', () => document.querySelectorAll('[data-ux-fade]').forEach(fade));
+
+  /* Icon swap with blur + pulse to confirm, on every follow star and follow button */
+  const _toggle = toggleTeam;
+  toggleTeam = function (t) {
+    _toggle(t);
+    requestAnimationFrame(() => document.querySelectorAll(`[data-ft="${CSS.escape(t.key)}"],[data-ux-pick="${CSS.escape(t.key)}"]`).forEach(b => {
+      b.classList.remove('ux-swap', 'ux-pulse'); void b.offsetWidth; b.classList.add('ux-swap', 'ux-pulse');
+      setTimeout(() => b.classList.remove('ux-swap', 'ux-pulse'), 600);
+    }));
+  };
+
+  /* Checkmark draw: the confirmation bar and "all caught up" draw their tick */
+  const CHECK = '<svg class="ux-check" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" transform="rotate(-90 12 12)"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>';
+  new MutationObserver(() => {
+    document.querySelectorAll('.ux-note i:not([data-d]),.ux-end i:not([data-d])').forEach(i => { i.dataset.d = '1'; i.innerHTML = CHECK; });
+  }).observe(document.body, { childList: true, subtree: true });
+
+  /* Delete collapse: removing a team from "Your teams" folds the chip away first */
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.mine button[data-rm]');
+    if (!b || b.dataset.uxGo || RM.matches) return;
+    e.stopPropagation(); e.preventDefault();
+    b.classList.add('ux-collapse');
+    setTimeout(() => { b.dataset.uxGo = '1'; b.click(); }, 220);
+  }, true);
 })();
 
 const hot=window.claude&&window.claude.hot;
