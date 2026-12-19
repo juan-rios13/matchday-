@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b5d3b">
+<meta name="theme-color" content="#f3f4f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0d16" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,11 +13,11 @@
 <meta name="claude:search" content="A mobile-first soccer and American football score tracker in the style of FotMob and theScore. Follow teams and leagues to get a My Teams feed of live, upcoming and recent games, plus a scores feed by date, league tables, match pages with timelines, lineups and stats, and in-app score alerts. Dark pitch-green header with a thumb-friendly bottom tab bar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#f2f5f3;--card:#fff;--ink:#0e1411;--mute:#5a6560;--line:#e2e8e4;--chip:#e7edea;--accent:#0b5d3b;--me:#eef8f2;--sel:#fff8e6;--pitch:#0b5d3b;--live:#e5262f;--star:#f2a900;--w:#1f9d55;--d:#8a948f;--l:#d93a3a}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a0e0c;--card:#141a17;--ink:#edf2ef;--mute:#96a39c;--line:#222a26;--chip:#1c2420;--accent:#62d39b;--me:#13261c;--sel:#2a2412}}
-:root[data-theme=dark]{--bg:#0a0e0c;--card:#141a17;--ink:#edf2ef;--mute:#96a39c;--line:#222a26;--chip:#1c2420;--accent:#62d39b;--me:#13261c;--sel:#2a2412}
+:root{color-scheme:light dark;--bg:#f3f4f8;--card:#fff;--ink:#0e1220;--mute:#667088;--line:#e6e9f1;--chip:#eceff6;--accent:#07795a;--me:#e8f6f0;--sel:#fff6dc;--pitch:#08795a;--on:#fff;--live:#e5262f;--star:#f2a900;--w:#1f9d55;--d:#8a93a8;--l:#d93a3a;--glass:rgba(243,244,248,.8);--shadow:0 1px 2px rgba(14,18,32,.04),0 10px 24px -14px rgba(14,18,32,.18);--glow:30%;--fb:Geist,system-ui,-apple-system,sans-serif;--fd:'Bricolage Grotesque',Geist,system-ui,sans-serif;--fm:'Geist Mono',ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a0d16;--card:#121724;--ink:#eef1f8;--mute:#8d96ae;--line:#212840;--chip:#1a2133;--accent:#3ddc97;--me:#102a21;--sel:#2b2512;--pitch:#34d399;--on:#04130c;--glass:rgba(10,13,22,.78);--shadow:0 1px 0 rgba(255,255,255,.04) inset,0 14px 30px -16px rgba(0,0,0,.7);--glow:42%}}
+:root[data-theme=dark]{--bg:#0a0d16;--card:#121724;--ink:#eef1f8;--mute:#8d96ae;--line:#212840;--chip:#1a2133;--accent:#3ddc97;--me:#102a21;--sel:#2b2512;--pitch:#34d399;--on:#04130c;--glass:rgba(10,13,22,.78);--shadow:0 1px 0 rgba(255,255,255,.04) inset,0 14px 30px -16px rgba(0,0,0,.7);--glow:42%}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -227,6 +228,127 @@ main{max-width:640px;margin:0 auto;padding-bottom:calc(84px + env(safe-area-inse
 .al small{color:var(--mute);display:block;font-size:13px}
 .al.new b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--live);margin-left:6px;vertical-align:1px}
 </style>
+<style>
+/* Design pass: frosted bars, floating dock, soft rounded cards, one mint accent on a cool slate base. */
+body{font-family:var(--fb);letter-spacing:-.006em;-webkit-font-smoothing:antialiased}
+h1,h2{font-family:var(--fd);letter-spacing:-.02em}
+.score,.st,.num,.dates button b,.crest,.pl i,.pitch .fm,.badge,.f,.st small{font-family:var(--fb)}
+.tl .mn{font-family:var(--fm);font-size:13px;font-weight:600}
+.score,.st,.tbl td,.stat .v,.dates button b,.tl .mn{font-variant-numeric:tabular-nums}
+
+/* header */
+.top{background:var(--glass);color:var(--ink);border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px}
+.top h1{font-size:30px;line-height:1.1}
+.ib{background:var(--chip);color:var(--ink);border-radius:50%}
+.badge{box-shadow:0 0 0 2px var(--bg)}
+.src{background:var(--chip);color:var(--ink)}
+.src i{background:var(--mute)}
+.src.live i{background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent);animation:none}
+main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+
+/* sections and cards */
+.sec{margin:28px 20px 10px}
+.sec h2{font-size:19px;font-weight:700}
+.sec small{background:var(--chip);color:var(--mute);font-weight:600;padding:2px 9px;border-radius:999px}
+.card{border-radius:22px;margin:0 16px 14px;box-shadow:var(--shadow)}
+.lg{border-bottom:0;padding:14px 16px 4px;min-height:44px;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.lg small{font-size:12px;letter-spacing:0;text-transform:none}
+.lg .fav{margin-left:6px}
+
+/* match rows */
+.m{grid-template-columns:72px minmax(0,1fr) 16px;min-height:78px;padding:10px 14px 10px 6px;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.m:active,.tb:active,.lg:active{background:var(--chip)}
+.m:has(.st.in){background:linear-gradient(90deg,color-mix(in srgb,var(--live) 9%,transparent),transparent 65%)}
+.st{font-size:13px;font-weight:600;line-height:1.2;justify-self:center}
+.st small{font-size:11px;font-weight:500}
+.st.in{color:var(--live);background:color-mix(in srgb,var(--live) 13%,transparent);padding:4px 10px;border-radius:999px}
+.tm{grid-template-columns:26px minmax(0,1fr) auto;gap:11px;padding:4px 0}
+.tm b{font-weight:600;font-size:15px}
+.tm .score{font-size:20px;font-weight:700;min-width:22px}
+.tm.lose b,.tm.lose .score{font-weight:500}
+.chev{opacity:.45}
+.dot{display:grid;place-items:center;width:26px;height:26px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.25)}
+.dot .ab{font:700 9px/1 var(--fb);letter-spacing:0}
+.tbl .dot,.tb .dot,.mine .dot{width:20px;height:20px}
+.tbl .dot .ab,.tb .dot .ab,.mine .dot .ab{display:none}
+.sk{height:78px;margin:0 16px 8px;border-radius:18px}
+.note{margin:12px 16px 4px;border-radius:18px}
+
+/* chips, dates, segments */
+.chips{padding:12px 16px 4px}
+.chip{min-height:40px;box-shadow:var(--shadow)}
+.dates{padding:14px 16px 2px;gap:8px}
+.dates button{width:56px;height:70px;border-radius:18px;box-shadow:var(--shadow);gap:2px}
+.dates button b{font-size:20px}
+.dates button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.dates button[aria-pressed=true] small{color:var(--bg);opacity:.7}
+.seg{margin:14px 16px;border-radius:16px}
+.seg button{border-radius:12px}
+.seg button[aria-pressed=true]{box-shadow:var(--shadow)}
+.teamrow{padding:10px 16px 6px;gap:10px}
+.teamrow button{width:72px}
+.crest{width:56px;height:56px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2),0 0 0 1px var(--line);text-shadow:none;font-size:16px;font-weight:700}
+.teamrow .crest{margin:4px 0 2px;box-shadow:0 0 0 2px var(--bg),0 0 0 4px color-mix(in srgb,var(--c) 75%,transparent)}
+.teamrow .crest.add{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--line)}
+.btn,.note button{background:var(--pitch);color:var(--on);border-radius:14px}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+
+/* empty state */
+.hero0{position:relative;overflow:hidden;margin:16px;padding:30px 22px;border-radius:26px;background:linear-gradient(135deg,#0a3a2b,#0d6a49 60%,#17a46c);box-shadow:var(--shadow)}
+.hero0::after{content:"";position:absolute;right:-46px;top:50%;width:170px;height:170px;margin-top:-85px;border:2px solid rgba(255,255,255,.16);border-radius:50%;box-shadow:inset 0 0 0 40px rgba(255,255,255,.03)}
+.hero0 h2{font-size:32px}
+.hero0 .btn{background:#fff;color:#08795a;position:relative;z-index:1}
+
+/* tables */
+.tbl th{font-size:11px;letter-spacing:.07em;text-transform:uppercase;padding:12px 6px 8px}
+.tbl td{height:52px}
+.tbl td:first-child{box-shadow:inset 4px 0 0 var(--z,transparent)}
+.f{width:16px;height:16px;border-radius:50%;font-size:9px;line-height:16px}
+.legend{padding:12px 16px 16px}
+.gname{padding:14px 16px 2px;font-size:13px;letter-spacing:.04em}
+
+/* follow, settings */
+.search{margin:14px 16px 4px}
+.search input{height:52px;border-radius:18px;box-shadow:var(--shadow)}
+.search svg{top:16px}
+.tb{border-radius:16px;background:var(--card)}
+.mine button{background:var(--chip);border-color:transparent}
+.sw{background:color-mix(in srgb,var(--mute) 35%,transparent)}
+.sw[aria-checked=true]{background:var(--pitch)}
+.set{padding:12px 16px}
+.prose{padding:6px 18px 16px}
+
+/* floating tab dock */
+.tabs{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;padding-bottom:0;border:1px solid var(--line);border-radius:28px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 18px 40px -14px rgba(0,0,0,.4)}
+.tabs .in{padding:6px;gap:4px}
+.tabs button{height:54px;border-radius:22px;font-size:11px;transition:background .2s,color .2s}
+.tabs button[aria-current=page]{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.tabs button[aria-current=page] svg{fill:currentColor;fill-opacity:.18}
+
+/* sheets */
+.sheet{transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.sheet .bar{background:var(--glass);color:var(--ink);border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6)}
+.sheet .bar h2{font-size:18px}
+.sheet .bar .ib{background:var(--chip);color:var(--ink)}
+.mh{background:radial-gradient(70% 150% at 0% 0%,color-mix(in srgb,var(--h,var(--pitch)) var(--glow),transparent),transparent 72%),radial-gradient(70% 150% at 100% 0%,color-mix(in srgb,var(--a,var(--h,var(--pitch))) var(--glow),transparent),transparent 72%),var(--card);color:var(--ink);border-bottom:1px solid var(--line);padding:14px 16px 24px}
+.mh .side{color:var(--ink)}
+.mh .crest{width:64px;height:64px;box-shadow:0 0 0 3px var(--card),0 0 0 4px var(--line),0 12px 24px -8px color-mix(in srgb,var(--c) 65%,transparent)}
+.mh .score{font-size:58px;letter-spacing:-.04em}
+.mh .stt{background:var(--chip);color:var(--ink);padding:4px 12px}
+.mh .stt.in{background:var(--live);color:#fff}
+.mh .meta{color:var(--mute)}
+.tl .ht{letter-spacing:.08em;text-transform:uppercase;font-size:11px}
+.stat{padding:12px 16px}
+.stat .bars div{height:8px}
+.pitch{margin:0 16px 14px;border-radius:22px;background:repeating-linear-gradient(#117a53 0 44px,#0f7050 44px 88px);border:1px solid rgba(255,255,255,.1);box-shadow:var(--shadow)}
+.pitch .half{position:relative}
+.pitch .half::after{content:"";position:absolute;left:50%;top:-22px;width:44px;height:44px;margin-left:-22px;border:2px solid rgba(255,255,255,.22);border-radius:50%;pointer-events:none}
+.pl i{border-width:2px;box-shadow:0 4px 10px -2px rgba(0,0,0,.45)}
+.play{padding-left:0}
+
+/* toast */
+.toast{border-radius:20px;background:var(--ink);color:var(--bg)}
+</style>
 <button class="toast" id="toast" aria-live="assertive"></button>
 
 <script>
@@ -287,7 +409,8 @@ const STAR='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="
 const LOGO={ok:0,fail:0};
 const logoOn=()=>S.settings.logos!==false&&!(LOGO.fail>=3&&LOGO.ok===0);
 const img=t=>t&&t.logo&&/^https:\/\//.test(t.logo)&&logoOn()?`<img src="${esc(t.logo)}" alt="" loading="lazy" decoding="async">`:'';
-const dot=t=>`<i class="dot" style="--c:${esc(t.color)}">${img(t)}</i>`;
+const txt=c=>{const h=String(c||'').replace('#','');if(h.length!==6)return'#fff';const n=parseInt(h,16);return(((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000)>150?'#101828':'#fff'};
+const dot=t=>`<i class="dot" style="--c:${esc(t.color)};color:${txt(t.color)}"><span class="ab">${esc(String(t.abbr||'').slice(0,3))}</span>${img(t)}</i>`;
 const BACK='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>';
 const BALL='<svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 7l4 3-1.5 5h-5L8 10z" fill="var(--card)"/></svg>';
 const SUB='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M7 4v12M3 12l4 4 4-4" stroke="var(--w)"/><path d="M17 20V8M13 12l4-4 4 4" stroke="var(--l)"/></svg>';
@@ -455,7 +578,7 @@ function score(id,by){return(S.leagues.includes(id)?100:0)+(by.get(id).some(invo
 const skel=n=>Array.from({length:n},()=>'<div class="sk"></div>').join('');
 function note(){if(Data.mode!=='sample')return'';const why=S.settings.source==='sample'?'You chose sample data in Following › Settings.':esc(Data.err||'The live feed is unavailable.')+' Live scores load when this page runs on its own web address.';
  return`<div class="note"><div><b>Sample data.</b> ${why}</div>${S.settings.source==='sample'?'':'<button data-retry>Retry</button>'}</div>`}
-function crest(t,size){reg(t);return`<span class="crest" style="--c:${esc(t.color)}${size?';width:'+size+'px;height:'+size+'px':''}">${esc(String(t.abbr||'').slice(0,4))}${img(t)}</span>`}
+function crest(t,size){reg(t);return`<span class="crest" style="--c:${esc(t.color)};color:${txt(t.color)}${size?';width:'+size+'px;height:'+size+'px':''}">${esc(String(t.abbr||'').slice(0,4))}${img(t)}</span>`}
 
 /* ===================================================================== 6. views */
 const TITLES={home:'My Teams',scores:'Scores',leagues:'Leagues',following:'Following'};
@@ -548,7 +671,7 @@ async function sMatch(sh,soft){const{id,league}=sh.args;if(!soft)sh.el.innerHTML
   else body=d.plays.length?`<div class="card">${d.plays.map(p=>{const t=p.side==='away'?m.away:m.home;return`<div class="play" style="--c:${esc(t.color)}"><i></i><div><b>${esc(t.abbr)} ${esc(p.type)}</b> <small>Q${esc(p.q)} · ${esc(p.clock)}</small><div style="font-size:14px">${esc(p.text)}</div></div><span class="score">${esc(p.hs??'')}–${esc(p.as??'')}</span></div>`}).join('')}</div>`:`<div class="card"><div class="empty">${m.state==='pre'?'Kick-off '+esc(fmtDay(m.ko)+', '+fmtTime(m.ko))+'.':'No scoring yet.'}</div></div>`}
  else if(sh.tab==='lu')body=d.lineups?pitch(d.lineups,m):`<div class="card"><div class="empty">Lineups are usually confirmed about an hour before kick-off.</div></div>`;
  else body=d.stats.length?`<div class="card">${d.stats.map(s=>statRow(s,m)).join('')}</div>`:`<div class="card"><div class="empty">Stats appear once the game starts.</div></div>`;
- sh.el.innerHTML=bar(L.name)+`<div class="mh"><div class="g"><button class="side" data-t="${esc(m.home.key)}">${crest(m.home,60)}${esc(m.home.name)}${isFT(m.home)?' <span class="fav">★</span>':''}</button><div class="mid">${sc}<span class="stt ${m.state==='in'?'in':''}">${esc(st)}</span></div><button class="side" data-t="${esc(m.away.key)}">${crest(m.away,60)}${esc(m.away.name)}${isFT(m.away)?' <span class="fav">★</span>':''}</button></div>
+ sh.el.innerHTML=bar(L.name)+`<div class="mh" style="--h:${esc(m.home.color)};--a:${esc(m.away.color)}"><div class="g"><button class="side" data-t="${esc(m.home.key)}">${crest(m.home,60)}${esc(m.home.name)}${isFT(m.home)?' <span class="fav">★</span>':''}</button><div class="mid">${sc}<span class="stt ${m.state==='in'?'in':''}">${esc(st)}</span></div><button class="side" data-t="${esc(m.away.key)}">${crest(m.away,60)}${esc(m.away.name)}${isFT(m.away)?' <span class="fav">★</span>':''}</button></div>
   <div class="meta">${esc(fmtDay(m.ko))}, ${esc(fmtTime(m.ko))}${m.venue?' · '+esc(m.venue):''}${String(m.id).startsWith('s~')?' · sample data':''}</div></div>
   <div class="body"><div class="seg">${tabs.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${sh.tab===k}">${l}</button>`).join('')}</div>${body}</div>`}
 function evRows(evs,m){let out='',ht=false;for(const e of evs){const n=parseInt(e.min);if(!ht&&n>45&&!/^45\+/.test(e.min)){out+='<div class="ht">Half-time</div>';ht=true}
@@ -566,7 +689,7 @@ async function sTeam(sh,soft){const t=sh.args.team,L=lg(t.league);if(!soft)sh.el
  const res=all.filter(m=>m.state==='post').sort((a,b)=>b.ko-a.ko),fix=all.filter(m=>m.state==='pre').sort(byKo),live=all.filter(m=>m.state==='in');
  const form=res.slice(0,5).reverse().map(m=>{const me=(m.home.key===t.key||(m.home.abbr===t.abbr&&m.league===t.league))?m.home:m.away,op=me===m.home?m.away:m.home;return me.score>op.score?'W':me.score<op.score?'L':'D'});
  const on=isFT(t);
- sh.el.innerHTML=bar(t.name,t.color)+`<div class="mh" style="--hb:${esc(t.color)}"><div style="display:flex;align-items:center;gap:14px;max-width:640px;margin:0 auto">${crest(t,64)}<div style="flex:1"><div style="font:700 28px/1.05 'Barlow Condensed',sans-serif">${esc(t.name)}</div><div style="font-size:14px;opacity:.85">${esc(L.name)}</div></div><button class="btn" data-ft="${esc(t.key)}" style="background:#fff;color:#111">${on?'Following ★':'Follow'}</button></div></div>
+ sh.el.innerHTML=bar(t.name,t.color)+`<div class="mh" style="--h:${esc(t.color)}"><div style="display:flex;align-items:center;gap:14px;max-width:640px;margin:0 auto">${crest(t,64)}<div style="flex:1"><div style="font:700 28px/1.05 var(--fd);letter-spacing:-.02em">${esc(t.name)}</div><div style="font-size:14px;opacity:.85">${esc(L.name)}</div></div><button class="btn" data-ft="${esc(t.key)}">${on?'Following ★':'Follow'}</button></div></div>
  <div class="body">${form.length?`<div class="sec"><h2>Form</h2><small>last ${form.length}</small></div><div class="card" style="padding:14px"><span class="form" style="justify-content:flex-start;gap:6px">${form.map(f=>`<i class="f ${f}" style="width:30px;height:30px;line-height:30px;font-size:14px">${f}</i>`).join('')}</span></div>`:''}
  ${live.length?`<div class="sec"><h2>Live</h2></div>`+card(live):''}
  <div class="sec"><h2>Fixtures</h2></div>${fix.length?card(fix.slice(0,6)):`<div class="card"><div class="empty">${inSeason(L,new Date())?'No upcoming games found.':'Season break.'}</div></div>`}
