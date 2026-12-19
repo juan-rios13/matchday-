@@ -13,7 +13,7 @@
 <meta name="claude:search" content="A mobile-first soccer and American football score tracker in the style of FotMob and theScore. Follow teams and leagues to get a My Teams feed of live, upcoming and recent games, plus a scores feed by date, league tables, match pages with timelines, lineups and stats, and in-app score alerts. Dark pitch-green header with a thumb-friendly bottom tab bar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Poppins:wght@600;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:#f3f4f8;--card:#fff;--ink:#0e1220;--mute:#667088;--line:#e6e9f1;--chip:#eceff6;--accent:#07795a;--me:#e8f6f0;--sel:#fff6dc;--pitch:#08795a;--on:#fff;--live:#e5262f;--star:#f2a900;--w:#1f9d55;--d:#8a93a8;--l:#d93a3a;--glass:rgba(243,244,248,.8);--shadow:0 1px 2px rgba(14,18,32,.04),0 10px 24px -14px rgba(14,18,32,.18);--glow:30%;--fb:Geist,system-ui,-apple-system,sans-serif;--fd:'Bricolage Grotesque',Geist,system-ui,sans-serif;--fm:'Geist Mono',ui-monospace,monospace}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a0d16;--card:#121724;--ink:#eef1f8;--mute:#8d96ae;--line:#212840;--chip:#1a2133;--accent:#3ddc97;--me:#102a21;--sel:#2b2512;--pitch:#34d399;--on:#04130c;--glass:rgba(10,13,22,.78);--shadow:0 1px 0 rgba(255,255,255,.04) inset,0 14px 30px -16px rgba(0,0,0,.7);--glow:42%}}
@@ -26,11 +26,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--star);outline-offset:2px}
 .num,.st,h1,h2,.score{font-family:'Barlow Condensed',system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-
-<style>
 .top{position:sticky;top:0;z-index:20;background:var(--pitch);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 12px 10px 16px}
 .top .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:8px}
 .top h1{font-weight:700;font-size:32px;line-height:1.05;margin:0;flex:1;letter-spacing:.01em}
@@ -41,14 +36,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--star);outline-o
 .src i{width:8px;height:8px;border-radius:50%;background:#c9d3ce}
 .src.live i{background:#ff5a5f;animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.35}}
-</style>
-<header class="top"><div class="in">
-  <h1 id="title">My Teams</h1>
-  <button class="src" id="src" data-go="following" data-anchor="data" aria-label="Data source"><i></i><span>Connecting</span></button>
-  <button class="ib" data-alerts aria-label="Alerts"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="badge" id="badge"></span></button>
-</div></header>
-
-<style>
 main{max-width:640px;margin:0 auto;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .sec{margin:20px 16px 8px;display:flex;align-items:baseline;gap:10px}
 .sec h2{font-size:22px;font-weight:700;margin:0;flex:1;line-height:1.1}
@@ -81,10 +68,6 @@ main{max-width:640px;margin:0 auto;padding-bottom:calc(84px + env(safe-area-inse
 .btn.ghost{background:var(--chip);color:var(--ink)}
 .sk{height:70px;margin:0 12px 1px;background:linear-gradient(90deg,var(--card),var(--chip),var(--card));background-size:200% 100%;animation:sk 1.2s infinite;border-radius:12px}
 @keyframes sk{to{background-position:-200% 0}}
-</style>
-<main id="view"></main>
-
-<style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 4px;scrollbar-width:none}
 .chips::-webkit-scrollbar,.dates::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px}
@@ -106,9 +89,6 @@ main{max-width:640px;margin:0 auto;padding-bottom:calc(84px + env(safe-area-inse
 .hero0 h2{font-size:34px;line-height:1.05;margin:0 0 8px}
 .hero0 p{margin:0 0 18px;color:#d6efe2;max-width:46ch}
 .hero0 .btn{background:#fff;color:var(--pitch)}
-</style>
-
-<style>
 .tbl{width:100%;border-collapse:collapse;font-size:14px}
 .tbl th{font-size:12px;color:var(--mute);font-weight:600;text-align:right;padding:10px 6px}
 .tbl th:nth-child(2){text-align:left}
@@ -128,9 +108,6 @@ main{max-width:640px;margin:0 auto;padding-bottom:calc(84px + env(safe-area-inse
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 14px 14px;font-size:12px;color:var(--mute)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 @media(max-width:350px){.tbl .hide-s{display:none}}
-</style>
-
-<style>
 .search{display:block;margin:12px 12px 4px;position:relative}
 .search input{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px Inter,sans-serif;padding:0 14px 0 42px}
 .search svg{position:absolute;left:14px;top:14px;color:var(--mute)}
@@ -159,22 +136,10 @@ main{max-width:640px;margin:0 auto;padding-bottom:calc(84px + env(safe-area-inse
 .prose b{color:var(--ink)}
 .prose code{font-size:12.5px;background:var(--chip);padding:2px 5px;border-radius:5px;color:var(--ink);overflow-wrap:anywhere}
 .mini{font-size:12px;color:var(--mute);text-align:center;padding:4px 16px 16px}
-</style>
-
-<style>
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
 .tabs button{height:64px;border:0;background:none;color:var(--mute);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .tabs button[aria-current=page]{color:var(--accent)}
-</style>
-<nav class="tabs" aria-label="Sections"><div class="in">
-  <button data-go="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>My Teams</button>
-  <button data-go="scores"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 12h18M12 4v16"/></svg>Scores</button>
-  <button data-go="leagues"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Leagues</button>
-  <button data-go="following"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg>Following</button>
-</div></nav>
-
-<style>
 .sheet{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;transform:translateX(100%);transition:transform .22s ease}
 .sheet.open{transform:none}
 .sheet .bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:var(--hb,var(--pitch));color:#fff}
@@ -228,8 +193,6 @@ main{max-width:640px;margin:0 auto;padding-bottom:calc(84px + env(safe-area-inse
 .al{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:64px;padding:10px 14px;border:0;border-top:1px solid var(--line);background:none;text-align:left}
 .al small{color:var(--mute);display:block;font-size:13px}
 .al.new b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--live);margin-left:6px;vertical-align:1px}
-</style>
-<style>
 /* Design pass: frosted bars, floating dock, soft rounded cards, one mint accent on a cool slate base. */
 body{font-family:var(--fb);letter-spacing:-.006em;-webkit-font-smoothing:antialiased}
 h1,h2{font-family:var(--fd);letter-spacing:-.02em}
@@ -349,11 +312,8 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 
 /* toast */
 .toast{border-radius:20px;background:var(--ink);color:var(--bg)}
-</style>
-
-<style>
 /* Matchday navigation upgrade: styles.
-   Paste as the LAST <style> block in index.html (after the Royal Sapphire block).
+   Paste as the LAST style block in index.html (after the Royal Sapphire block).
    Timing: 150–400 ms. The app's existing prefers-reduced-motion rule already turns every
    transition and animation here off, and nav.js skips hide-on-scroll and smooth scrolling then. */
 :root{--nav-ease:cubic-bezier(.2,.8,.2,1)}
@@ -388,9 +348,7 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .nav-menu button{display:flex;align-items:center;width:100%;min-height:44px;padding:0 14px;border:0;border-radius:16px;background:none;color:var(--ink);font:600 15px/1.2 var(--fb);text-align:left}
 .nav-menu button:active,.nav-menu button:focus-visible{background:rgba(255,255,255,.16);outline:none}
 @keyframes navMenu{from{opacity:0;transform:translateY(8px) scale(.96)}}
-</style>
-<style>
-/* Matchday UX laws layer: styles. Paste as the last <style> block (after the nav block). */
+/* Matchday UX laws layer: styles. Paste as the last style block (after the nav block). */
 
 /* Fitts's law: every control is at least 44 x 44 pt; tiny ones get an invisible larger hit area */
 .chip,.seg button,.btn,.note button,.mine button{min-height:44px}
@@ -447,10 +405,8 @@ body[data-view=home] .card:has(.st.in){box-shadow:0 0 0 1px rgba(255,113,133,.55
 .ux-note span{flex:1;display:flex;flex-direction:column;font-size:14px;line-height:1.25}
 .ux-note small{opacity:.75;font-size:12px}
 .ux-note button{min-height:44px;padding:0 14px;border:0;border-radius:12px;background:rgba(9,23,71,.1);color:#0D2C8E;font:700 14px var(--fb)}
-</style>
-<style>
 /* Matchday UX laws, part 2: closure, figure-ground, banner blindness, Parkinson's, connectedness.
-   Paste as the last <style> block. */
+   Paste as the last style block. */
 
 /* Closure: the date strip no longer ends on a near-whole card; the next day visibly peeks */
 .dates button{width:60px}
@@ -488,8 +444,6 @@ body[data-view=home] .card:has(.st.in){box-shadow:0 0 0 1px rgba(255,113,133,.55
 .tl .r{border-top-color:transparent}
 .tl .mn{position:relative;justify-self:center;min-width:40px;padding:3px 8px;border-radius:999px;background:#12348F;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
 .tl .ht{position:relative;margin:4px 0;border-radius:999px;background:#12348F;box-shadow:0 0 0 1px rgba(255,255,255,.2);justify-self:center;width:max-content;margin-inline:auto;padding:4px 14px}
-</style>
-<style>
 /* Lime Court theme: near-black base, one lime accent, solid rounded cards, pill controls.
    Replaces Royal Sapphire glass. Kept as the LAST style block so it also restyles the nav and UX layers. */
 :root:root:root{color-scheme:dark;--bg:#0B0D0A;--card:#161914;--ink:#F3F6EE;--mute:#9BA196;--line:rgba(255,255,255,.08);--chip:#20241D;--accent:#C8F31D;--me:rgba(200,243,29,.1);--sel:rgba(200,243,29,.14);--pitch:#C8F31D;--on:#0B0D0A;--live:#FF5252;--star:#C8F31D;--w:#7BD88F;--d:#8A9080;--l:#FF6B6B;--glass:rgba(11,13,10,.84);--shadow:inset 0 1px 0 rgba(255,255,255,.04),0 12px 26px -14px rgba(0,0,0,.7);--glow:40%;--fd:'Poppins',Geist,system-ui,sans-serif;--lime:#C8F31D;--raised:#1E221B}
@@ -583,10 +537,8 @@ body[data-view=home] .card:has(.st.in){box-shadow:0 0 0 1px rgba(255,82,82,.45),
 .search input{color:var(--ink);border-radius:999px}
 .search input::placeholder{color:var(--mute)}
 .mh .score{font-family:var(--fb)}
-</style>
-<style>
 /* Matchday craft layer: nested radii, OKLCH gradients, edge fades, icon swaps, odometer scores,
-   drawn checkmarks, collapse on remove. Paste as the LAST <style> block (after Lime Court). */
+   drawn checkmarks, collapse on remove. Paste as the LAST style block (after Lime Court). */
 
 /* Nested rounded corners: inner radius = outer radius - padding */
 .tg .tb{border-radius:16px}                 /* card 26 - grid padding 10 */
@@ -632,11 +584,33 @@ html,body{background:radial-gradient(90% 45% at 50% -5% in oklch,rgb(200 243 29 
 @keyframes uxCollapse{to{max-width:0;padding-left:0;padding-right:0;margin-left:-8px;opacity:0;border-width:0}}
 
 @media (prefers-reduced-motion:reduce){.ux-check circle,.ux-check path{stroke-dashoffset:0}}
-</style>
-<style>
 /* Audit fix: team badges carrying white letters get a 14% darker fill so the letters reach 4.5:1 */
 .dot[style*="color:#fff"],.crest[style*="color:#fff"]{background:color-mix(in oklch,var(--c,#777) 86%,#000)}
 </style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <h1 id="title">My Teams</h1>
+  <button class="src" id="src" data-go="following" data-anchor="data" aria-label="Data source"><i></i><span>Connecting</span></button>
+  <button class="ib" data-alerts aria-label="Alerts"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="badge" id="badge"></span></button>
+</div></header>
+<main id="view"></main>
+
+
+
+<nav class="tabs" aria-label="Sections"><div class="in">
+  <button data-go="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>My Teams</button>
+  <button data-go="scores"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 12h18M12 4v16"/></svg>Scores</button>
+  <button data-go="leagues"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Leagues</button>
+  <button data-go="following"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg>Following</button>
+</div></nav>
+
+
+
+
+
+
+
 
 <button class="toast" id="toast" aria-live="assertive"></button>
 
@@ -1042,6 +1016,24 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 function start(data){data=data||{};const h=location.hash.slice(1);UI.view=TITLES[h]?h:(TITLES[data.view]?data.view:'home');if(typeof data.day==='number')UI.day=data.day;if(data.filter)UI.filter=data.filter;if(data.league)UI.league=data.league;if(data.lseg)UI.lseg=data.lseg;
  const first=LEAGUES.find(L=>S.teams.some(t=>t.league===L.id))||LEAGUES[0];UI.open.add(first.id);
  render();checkAlerts().catch(()=>{});Sync.init()}
+/* Shared hooks for the enhancement layers below. render, paintSheet and toggleTeam are wrapped
+   once here; each layer registers what it needs, and hooks run in registration order. A failing
+   hook is logged and skipped, so one layer can never break the others. */
+const HOOK = { before: [], after: [], sheetBefore: [], sheetAfter: [], toggled: [] };
+const runHooks = (list, ctx) => { for (const f of list) { try { f(ctx); } catch (e) { console.error(e); } } };
+{
+  const _r = render;
+  render = async function (soft) {
+    const ctx = { soft }; runHooks(HOOK.before, ctx);
+    try { return await _r.apply(this, arguments); } finally { runHooks(HOOK.after, ctx); }
+  };
+  const _p = paintSheet;
+  paintSheet = async function (sh) {
+    const ctx = { sh }; runHooks(HOOK.sheetBefore, ctx);
+    try { return await _p.apply(this, arguments); } finally { runHooks(HOOK.sheetAfter, ctx); }
+  };
+}
+
 /* Matchday navigation upgrade: behaviour.
    Paste INSIDE the app's <script> { ... } block, on the line just above
    `const hot=window.claude&&window.claude.hot;` so it runs before start().
@@ -1089,15 +1081,12 @@ function start(data){data=data||{};const h=location.hash.slice(1);UI.view=TITLES
   const KEY = 'md-nav-scroll';
   let mem = {}; try { mem = JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch (e) {}
   let restore = null;
-  const _render = render;
-  render = async function () {
-    const r = await _render.apply(this, arguments);
+  HOOK.after.push(() => {
     if (restore != null) {
       const y = restore; restore = null;
       if (scrollY < 10) requestAnimationFrame(() => scrollTo(0, y));   // never yank someone who already scrolled
     }
-    return r;
-  };
+  });
   const _setView = setView;
   const go = (v, anchor) => {
     mem[UI.view] = scrollY; try { sessionStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {}
@@ -1299,14 +1288,12 @@ function start(data){data=data||{};const h=location.hash.slice(1);UI.view=TITLES
     if (b.dataset.retry != null) { b.textContent = 'Retrying…'; b.disabled = true; startLoad(); setTimeout(endLoad, 4000); }
   }, true);
 
-  const _render = render;
-  render = async function (soft) {
+  HOOK.before.push(ctx => {
     document.body.dataset.view = UI.view;
-    const show = !soft || forceBar; forceBar = false;
-    if (show) startLoad();
-    try { return await _render.apply(this, arguments); }
-    finally { if (show) endLoad(); post(); }
-  };
+    ctx.bar = !ctx.soft || forceBar; forceBar = false;
+    if (ctx.bar) startLoad();
+  });
+  HOOK.after.push(ctx => { if (ctx.bar) endLoad(); post(); });
   function post() {
     const v = $('#view'); if (!v) return;
     if (UI.view === 'home') home(v);
@@ -1401,6 +1388,7 @@ function start(data){data=data||{};const h=location.hash.slice(1);UI.view=TITLES
     confirm(was ? `Unfollowed ${shortName(t.name)}` : `Following ${shortName(t.name)}`,
       was ? 'Removed from My Teams.' : 'Their games now lead My Teams.',
       () => { _toggle(t); syncFollowUI(); });
+    runHooks(HOOK.toggled, t);
   };
 
   /* Peak-end: a goal, kick-off or final for your team is the peak, so it gets the standout toast */
@@ -1431,21 +1419,23 @@ function start(data){data=data||{};const h=location.hash.slice(1);UI.view=TITLES
     else { dim.classList.remove('drag'); dim.style.opacity = ''; }
     dim.classList.toggle('on', open && !/100%/.test(top.style.transform || ''));
   };
-  new MutationObserver(ms => { if (ms.some(m => m.target !== dim)) syncDim(); }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style'] });
+  // Watch only sheets: the body's direct children (sheets come and go there) and each sheet's own class/style
+  const sheetWatch = new MutationObserver(syncDim);
+  new MutationObserver(() => {
+    sheetWatch.disconnect();
+    document.querySelectorAll('body > .sheet').forEach(sh => sheetWatch.observe(sh, { attributes: true, attributeFilter: ['class', 'style'] }));
+    syncDim();
+  }).observe(document.body, { childList: true });
 
   /* Banner blindness: the sample-data notice becomes a plain content row with an icon. */
   const ICON = '<span class="ux-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.01"/></svg></span>';
-  const _render = render;
-  render = async function () {
-    try { return await _render.apply(this, arguments); }
-    finally {
-      const n = $('#view .note');
-      if (n && !n.querySelector('.ux-ic')) {
-        n.insertAdjacentHTML('afterbegin', ICON);
-        const b = n.querySelector('div > b'); if (b) b.textContent = 'Showing sample scores';
-      }
+  HOOK.after.push(() => {
+    const n = $('#view .note');
+    if (n && !n.querySelector('.ux-ic')) {
+      n.insertAdjacentHTML('afterbegin', ICON);
+      const b = n.querySelector('div > b'); if (b) b.textContent = 'Showing sample scores';
     }
-  };
+  });
 
   /* Parkinson's law: fewer keys to find and follow a team.
      Search now matches codes (DAL), nicknames (Man U, Spurs, Gunners, Niners), word starts in any
@@ -1510,7 +1500,8 @@ function start(data){data=data||{};const h=location.hash.slice(1);UI.view=TITLES
     for (const row of root.querySelectorAll('.m[data-m]')) {
       row.querySelectorAll('.score').forEach((sc, i) => {
         const key = row.dataset.m + ':' + i, now = sc.textContent.trim(), was = last.get(key);
-        last.set(key, now);
+        last.delete(key); last.set(key, now);
+        if (last.size > 600) for (const k of [...last.keys()].slice(0, 300)) last.delete(k);   // keep memory small
         if (RM.matches || was == null || was === '' || now === '' || was === now) return;
         sc.innerHTML = `<span class="ux-odo"><span class="o-old" aria-hidden="true"></span><span class="o-new"></span></span>`;
         sc.querySelector('.o-old').textContent = was; sc.querySelector('.o-new').textContent = now;
@@ -1518,33 +1509,23 @@ function start(data){data=data||{};const h=location.hash.slice(1);UI.view=TITLES
     }
   };
 
-  const _render = render;
-  render = async function () {
-    try { return await _render.apply(this, arguments); }
-    finally { const v = $('#view'); if (v) { hookRows(v); roll(v); } }
-  };
-  const _paintSheet = paintSheet;
-  paintSheet = async function (sh) {
-    try { return await _paintSheet.apply(this, arguments); }
-    finally { if (sh && sh.el) { hookRows(sh.el); roll(sh.el); } }
-  };
+  HOOK.after.push(() => { const v = $('#view'); if (v) { hookRows(v); roll(v); } });
+  HOOK.sheetAfter.push(({ sh }) => { if (sh && sh.el) { hookRows(sh.el); roll(sh.el); } });
   addEventListener('resize', () => document.querySelectorAll('[data-ux-fade]').forEach(fade));
 
   /* Icon swap with blur + pulse to confirm, on every follow star and follow button */
-  const _toggle = toggleTeam;
-  toggleTeam = function (t) {
-    _toggle(t);
+  HOOK.toggled.push(t => {
     requestAnimationFrame(() => document.querySelectorAll(`[data-ft="${CSS.escape(t.key)}"],[data-ux-pick="${CSS.escape(t.key)}"]`).forEach(b => {
       b.classList.remove('ux-swap', 'ux-pulse'); void b.offsetWidth; b.classList.add('ux-swap', 'ux-pulse');
       setTimeout(() => b.classList.remove('ux-swap', 'ux-pulse'), 600);
     }));
-  };
+  });
 
   /* Checkmark draw: the confirmation bar and "all caught up" draw their tick */
   const CHECK = '<svg class="ux-check" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" transform="rotate(-90 12 12)"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>';
-  new MutationObserver(() => {
-    document.querySelectorAll('.ux-note i:not([data-d]),.ux-end i:not([data-d])').forEach(i => { i.dataset.d = '1'; i.innerHTML = CHECK; });
-  }).observe(document.body, { childList: true, subtree: true });
+  const draw = () => document.querySelectorAll('.ux-note i:not([data-d]),.ux-end i:not([data-d])').forEach(i => { i.dataset.d = '1'; i.innerHTML = CHECK; });
+  const bar = $('.ux-note'); if (bar) new MutationObserver(draw).observe(bar, { childList: true });
+  HOOK.after.push(draw);
 
   /* Delete collapse: removing a team from "Your teams" folds the chip away first */
   document.addEventListener('click', e => {
@@ -1563,30 +1544,23 @@ function start(data){data=data||{};const h=location.hash.slice(1);UI.view=TITLES
   const KEYS = ['m', 't', 'ft', 'day', 'filter', 'seg', 'lg', 'open', 'tab', 'go', 'rm', 'uxPick'];
   const keyOf = el => { for (const k of KEYS) if (el.dataset && el.dataset[k] != null) return [k, el.dataset[k]]; return null; };
   const find = (root, kv) => kv && root.querySelector(`[data-${kv[0].replace(/[A-Z]/g, c => '-' + c.toLowerCase())}="${CSS.escape(kv[1])}"]`);
-  const _render = render;
-  render = async function (soft) {
+  HOOK.before.push(ctx => {
     const v = document.getElementById('view'), a = document.activeElement;
-    const kv = soft && v && v.contains(a) && a !== v ? keyOf(a) : null;
-    try { return await _render.apply(this, arguments); }
-    finally {
-      if (kv) { const el = find(v, kv); if (el) el.focus({ preventScroll: true }); }
-      const src = document.getElementById('src'), sp = src && src.querySelector('span');
-      if (src && sp) src.setAttribute('aria-label', sp.textContent.trim() + ' data, open data settings');
-    }
-  };
-  const _paint = paintSheet;
-  paintSheet = async function (sh) {
-    const a = document.activeElement, kv = sh && sh.el && sh.el.contains(a) ? keyOf(a) : null;
-    try { return await _paint.apply(this, arguments); }
-    finally {
-      if (sh && sh.el) {
-        const h = sh.el.querySelector('.bar h2');
-        sh.el.setAttribute('aria-modal', 'true');
-        if (h) sh.el.setAttribute('aria-label', h.textContent.trim());
-        if (kv) { const el = find(sh.el, kv); if (el) el.focus({ preventScroll: true }); }
-      }
-    }
-  };
+    ctx.focusKey = ctx.soft && v && v.contains(a) && a !== v ? keyOf(a) : null;
+  });
+  HOOK.after.push(ctx => {
+    if (ctx.focusKey) { const el = find(document.getElementById('view'), ctx.focusKey); if (el) el.focus({ preventScroll: true }); }
+    const src = document.getElementById('src'), sp = src && src.querySelector('span');
+    if (src && sp) src.setAttribute('aria-label', sp.textContent.trim() + ' data, open data settings');
+  });
+  HOOK.sheetBefore.push(ctx => { const a = document.activeElement; ctx.focusKey = ctx.sh && ctx.sh.el && ctx.sh.el.contains(a) ? keyOf(a) : null; });
+  HOOK.sheetAfter.push(({ sh, focusKey }) => {
+    if (!sh || !sh.el) return;
+    const h = sh.el.querySelector('.bar h2');
+    sh.el.setAttribute('aria-modal', 'true');
+    if (h) sh.el.setAttribute('aria-label', h.textContent.trim());
+    if (focusKey) { const el = find(sh.el, focusKey); if (el) el.focus({ preventScroll: true }); }
+  });
 })();
 
 const hot=window.claude&&window.claude.hot;
