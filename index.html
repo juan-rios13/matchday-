@@ -629,6 +629,25 @@ html,body{background:radial-gradient(90% 45% at 50% -5% in oklch,rgb(200 243 29 
   .bk-shake,.bk-pop svg,.bk-pop::before,.bk-spin svg{animation:none!important}
   .bk-hold::before{transition:none}
 }
+
+/* Animations: tab crossfade, rows easing in, live pulse, goal flash */
+.tabs{view-transition-name:dock}
+.top{view-transition-name:topbar}
+::view-transition-group(dock),::view-transition-group(topbar){animation:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:220ms;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(root){animation-name:uxOut-fade}
+::view-transition-new(root){animation-name:uxIn-fade}
+html[data-dir=back]::view-transition-new(root){animation-name:uxIn-fade-back}
+@keyframes uxOut-fade{to{opacity:0}}
+@keyframes uxIn-fade{from{opacity:0;transform:translateX(14px)}}
+@keyframes uxIn-fade-back{from{opacity:0;transform:translateX(-14px)}}
+.ux-in{animation:uxRise 300ms cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--ux-i,0) * 25ms)}
+@keyframes uxRise{from{opacity:0;transform:translateY(10px)}}
+body[data-view=home] .st.in{animation:uxLive 2.4s ease-in-out infinite}
+@keyframes uxLive{0%,100%{box-shadow:0 0 0 0 rgb(255 82 82 / 0)}50%{box-shadow:0 0 0 5px rgb(255 82 82 / .18)}}
+.m.ux-goal{animation:uxGoal 900ms ease-out}
+@keyframes uxGoal{0%{background:rgb(200 243 29 / .28)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 </style>
 </head>
 <body>
@@ -1063,6 +1082,33 @@ function start(data){data=data||{};const h=location.hash.slice(1);UI.view=TITLES
    once here; each layer registers what it needs, and hooks run in registration order. A failing
    hook is logged and skipped, so one layer can never break the others. */
 const HOOK = { before: [], after: [], sheetBefore: [], sheetAfter: [], toggled: [] };
+/* One haptics engine for the whole app.
+   Chrome (and other browsers) on Android: the Vibration API, real vibration.
+   Any browser on iPhone, Chrome included (all use Apple's WebKit): there is no vibration API.
+   As a fallback we click a hidden native switch, which plays the system haptic on iOS 17.4-26.4.
+   Apple closed that path in iOS 26.5, so on newer iPhones this simply does nothing.
+   Desktop: nothing. Only call it from a tap, which browsers require. */
+HOOK.buzz = (() => {
+  const canVibrate = typeof navigator.vibrate === 'function';
+  const isApple = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let lbl = null;
+  const tick = () => {
+    if (!lbl) {
+      lbl = document.createElement('label'); lbl.setAttribute('aria-hidden', 'true');
+      lbl.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+      const sw = document.createElement('input'); sw.type = 'checkbox'; sw.setAttribute('switch', ''); sw.tabIndex = -1;
+      lbl.append(sw); document.body.append(lbl);
+    }
+    lbl.click();
+  };
+  const PATTERN = { tap: 8, success: 12, warn: 30, error: [18, 40, 18] };
+  return (kind = 'tap') => {
+    try {
+      if (canVibrate) navigator.vibrate(PATTERN[kind] || 8);
+      else if (isApple) { tick(); if (kind === 'error') setTimeout(tick, 90); }
+    } catch (e) {}
+  };
+})();
 const runHooks = (list, ctx) => { for (const f of list) { try { f(ctx); } catch (e) { console.error(e); } } };
 {
   const _r = render;
@@ -1089,7 +1135,7 @@ const runHooks = (list, ctx) => { for (const f of list) { try { f(ctx); } catch 
   const RM = matchMedia('(prefers-reduced-motion: reduce)'), reduced = () => RM.matches;
   const tabs = $('.tabs'), top = $('.top'), title = $('#title');
   // Light tick on Android Chrome. iOS Safari has no web haptics API, so this does nothing there.
-  const haptic = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} };
+  const haptic = (kind) => HOOK.buzz(kind || 'tap');
 
   /* ---------- 1. Large title that collapses into the bar ---------- */
   const lt = document.createElement('div');
@@ -1134,7 +1180,15 @@ const runHooks = (list, ctx) => { for (const f of list) { try { f(ctx); } catch 
   const go = (v, anchor) => {
     mem[UI.view] = scrollY; try { sessionStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {}
     restore = anchor ? null : (mem[v] || 0);
-    _setView(v, anchor);
+    const swap = v !== UI.view && !stack.length && document.startViewTransition && !RM.matches;
+    if (!swap) return _setView(v, anchor);
+    const order = ['home', 'scores', 'leagues', 'following'];
+    document.documentElement.dataset.dir = order.indexOf(v) > order.indexOf(UI.view) ? 'fwd' : 'back';
+    document.startViewTransition(() => new Promise(done => {
+      HOOK.after.push(function once() { setTimeout(() => { const k = HOOK.after.indexOf(once); if (k >= 0) HOOK.after.splice(k, 1); }); done(); });
+      _setView(v, anchor);
+      setTimeout(done, 250);                       // never hold the screen longer than this
+    }));
   };
 
   /* ---------- 4. Real history: Android back, iOS edge swipe, browser back ---------- */
@@ -1316,7 +1370,7 @@ const runHooks = (list, ctx) => { for (const f of list) { try { f(ctx); } catch 
 (() => {
   'use strict';
   const $ = s => document.querySelector(s);
-  const haptic = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} };
+  const haptic = (kind) => HOOK.buzz(kind || 'tap');
 
   /* Doherty threshold: a progress bar if a screen takes longer than 120 ms */
   const bar = document.createElement('div'); bar.className = 'ux-load'; bar.setAttribute('aria-hidden', 'true'); document.body.append(bar);
@@ -1549,6 +1603,7 @@ const runHooks = (list, ctx) => { for (const f of list) { try { f(ctx); } catch 
         if (RM.matches || was == null || was === '' || now === '' || was === now) return;
         sc.innerHTML = `<span class="ux-odo"><span class="o-old" aria-hidden="true"></span><span class="o-new"></span></span>`;
         sc.querySelector('.o-old').textContent = was; sc.querySelector('.o-new').textContent = now;
+        if (+now > +was) { row.classList.remove('ux-goal'); void row.offsetWidth; row.classList.add('ux-goal'); setTimeout(() => row.classList.remove('ux-goal'), 900); }
       });
     }
   };
@@ -1614,7 +1669,7 @@ const BK = (() => {
   const announce = msg => { live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 30); };
 
   /* Haptics. Android Chrome only: Safari on iPhone gives web pages no haptics API. */
-  const buzz = kind => { try { navigator.vibrate && navigator.vibrate(kind === 'error' ? [18, 40, 18] : kind === 'warn' ? 30 : 10); } catch (e) {} };
+  const buzz = kind => HOOK.buzz(kind);
 
   /* Async button: label -> spinner -> check or cross. Single-flight: a second tap while busy
      does nothing, so a retry can never run twice at once. task() resolves true (ok) or false. */
@@ -1776,6 +1831,26 @@ const BK = (() => {
   document.addEventListener('click', e => {
     const b = e.target.closest('.sw[role=switch]'); if (!b || b.getAttribute('aria-disabled') === 'true') return;
     requestAnimationFrame(() => { BK.announce((b.getAttribute('aria-label') || 'Setting') + (b.getAttribute('aria-checked') === 'true' ? ' on' : ' off')); BK.buzz('success'); });
+  });
+})();
+
+
+/* Animations: rows ease in on first load and on your own picks (not on the 30-second refresh) */
+(() => {
+  'use strict';
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  let first = true, picked = false;
+  document.addEventListener('click', e => { if (e.target.closest('[data-day],[data-filter],[data-lg],[data-seg],[data-ux-pick]')) picked = true; }, true);
+  HOOK.after.push(ctx => {
+    const go = (first || picked) && !RM.matches; first = false; picked = false;
+    if (!go) return;
+    const v = document.getElementById('view'); if (!v) return;
+    let i = 0;
+    v.querySelectorAll(':scope > .sec, :scope > .card, :scope > .teamrow, :scope > .hero0, :scope > .note, .card > .m').forEach(el => {
+      if (i > 14 || el.getBoundingClientRect().top > innerHeight) return;   // only what's on screen
+      el.style.setProperty('--ux-i', i++); el.classList.remove('ux-in'); void el.offsetWidth; el.classList.add('ux-in');
+      el.addEventListener('animationend', () => el.classList.remove('ux-in'), { once: true });
+    });
   });
 })();
 
