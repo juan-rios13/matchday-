@@ -383,6 +383,44 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .search input{color:#E6F0FF}.search input::placeholder{color:rgba(214,230,255,.72)}
 .sec h2,.top h1{text-shadow:0 2px 18px rgba(59,130,246,.45)}
 </style>
+<style>
+/* Matchday navigation upgrade: styles.
+   Paste as the LAST <style> block in index.html (after the Royal Sapphire block).
+   Timing: 150–400 ms. The app's existing prefers-reduced-motion rule already turns every
+   transition and animation here off, and nav.js skips hide-on-scroll and smooth scrolling then. */
+:root{--nav-ease:cubic-bezier(.2,.8,.2,1)}
+
+/* ---------- 1. Large title that collapses into the bar ---------- */
+.top{transition:background-color 200ms,border-color 200ms,-webkit-backdrop-filter 200ms,backdrop-filter 200ms}
+.top:not(.nav-compact){background:transparent;border-bottom-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+.top #title{font:650 17px/1.2 var(--fb);letter-spacing:-.01em;text-shadow:none;opacity:0;transform:translateY(6px);transition:opacity 200ms var(--nav-ease),transform 200ms var(--nav-ease)}
+.top.nav-compact #title{opacity:1;transform:none}
+.nav-lt{max-width:640px;margin:2px auto 0;padding:0 20px;font:700 34px/1.1 var(--fd);letter-spacing:-.02em;color:var(--ink);text-shadow:0 2px 18px rgba(59,130,246,.45)}
+
+/* ---------- 2. Floating dock hides on scroll down, returns on scroll up ---------- */
+.tabs{transition:transform 260ms var(--nav-ease),opacity 260ms var(--nav-ease)}
+.tabs.nav-hidden{transform:translateY(calc(100% + 24px + env(safe-area-inset-bottom)));opacity:0;pointer-events:none}
+.tabs:has(:focus-visible){transform:none;opacity:1;pointer-events:auto}
+
+/* ---------- 3. Tab icons react to taps ---------- */
+.tabs button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tabs button svg{transition:transform 150ms var(--nav-ease)}
+.tabs button:active svg{transform:scale(.86)}
+.tabs button.nav-pop svg{animation:navPop 320ms var(--nav-ease)}
+@keyframes navPop{0%{transform:scale(.82)}55%{transform:translateY(-2px) scale(1.14)}100%{transform:none}}
+
+/* ---------- 4. Swipe back on sheets ---------- */
+.sheet{touch-action:pan-y pinch-zoom;box-shadow:-18px 0 40px -10px rgba(2,8,40,.6)}
+.sheet.nav-drag{transition:none!important}
+
+/* ---------- 5. Long-press shortcut menu ---------- */
+.nav-scrim{position:fixed;inset:0;z-index:35}
+.nav-menu{position:fixed;z-index:36;min-width:210px;max-width:calc(100vw - 24px);padding:6px;border-radius:22px;background:rgba(13,44,142,.72);-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);border:1px solid rgba(255,255,255,.22);box-shadow:0 18px 40px -10px rgba(2,8,40,.75),inset 0 1px 0 rgba(255,255,255,.25);transform-origin:50% 100%;animation:navMenu 200ms var(--nav-ease)}
+.nav-menu b{display:block;padding:8px 14px 4px;font:600 12px/1 var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.nav-menu button{display:flex;align-items:center;width:100%;min-height:44px;padding:0 14px;border:0;border-radius:16px;background:none;color:var(--ink);font:600 15px/1.2 var(--fb);text-align:left}
+.nav-menu button:active,.nav-menu button:focus-visible{background:rgba(255,255,255,.16);outline:none}
+@keyframes navMenu{from{opacity:0;transform:translateY(8px) scale(.96)}}
+</style>
 
 <button class="toast" id="toast" aria-live="assertive"></button>
 
@@ -788,6 +826,232 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 function start(data){data=data||{};const h=location.hash.slice(1);UI.view=TITLES[h]?h:(TITLES[data.view]?data.view:'home');if(typeof data.day==='number')UI.day=data.day;if(data.filter)UI.filter=data.filter;if(data.league)UI.league=data.league;if(data.lseg)UI.lseg=data.lseg;
  const first=LEAGUES.find(L=>S.teams.some(t=>t.league===L.id))||LEAGUES[0];UI.open.add(first.id);
  render();checkAlerts().catch(()=>{});Sync.init()}
+/* Matchday navigation upgrade: behaviour.
+   Paste INSIDE the app's <script> { ... } block, on the line just above
+   `const hot=window.claude&&window.claude.hot;` so it runs before start().
+   No libraries. The app's code sits in a block, so this file reaches its functions by name
+   and wraps them in place (render, setView, openSheet, closeSheet, paintBadge); it reads
+   UI, S, stack, Data, lg and paintSheet. No existing line of the app changes. */
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const RM = matchMedia('(prefers-reduced-motion: reduce)'), reduced = () => RM.matches;
+  const tabs = $('.tabs'), top = $('.top'), title = $('#title');
+  // Light tick on Android Chrome. iOS Safari has no web haptics API, so this does nothing there.
+  const haptic = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} };
+
+  /* ---------- 1. Large title that collapses into the bar ---------- */
+  const lt = document.createElement('div');
+  lt.className = 'nav-lt'; lt.setAttribute('aria-hidden', 'true');   // VoiceOver keeps reading the real <h1>
+  $('#view').before(lt);
+  const syncTitle = () => { lt.textContent = title.textContent; };
+  new MutationObserver(syncTitle).observe(title, { childList: true, characterData: true, subtree: true });
+  syncTitle();
+  let io;
+  const watchTitle = () => {
+    if (io) io.disconnect();
+    io = new IntersectionObserver(([e]) => top.classList.toggle('nav-compact', e.intersectionRatio < 0.5),
+      { rootMargin: `-${top.offsetHeight}px 0px 0px 0px`, threshold: [0, 0.5, 1] });
+    io.observe(lt);
+  };
+  watchTitle(); addEventListener('resize', watchTitle);
+
+  /* ---------- 2. Dock hides on scroll down, returns on scroll up ---------- */
+  let lastY = scrollY, run = 0;
+  const showDock = () => { run = 0; tabs.classList.remove('nav-hidden'); };
+  addEventListener('scroll', () => {
+    const y = scrollY, d = y - lastY; lastY = y;
+    if (reduced() || menu) return showDock();
+    const atEnd = innerHeight + y >= document.documentElement.scrollHeight - 40;
+    if (y < 80 || atEnd) return showDock();               // always reachable at the top and the bottom
+    run = Math.sign(d) === Math.sign(run) ? run + d : d;  // needs a deliberate move, not jitter
+    if (run > 24) tabs.classList.add('nav-hidden');
+    else if (run < -16) tabs.classList.remove('nav-hidden');
+  }, { passive: true });
+
+  /* ---------- 3. Tabs remember their scroll position ---------- */
+  const KEY = 'md-nav-scroll';
+  let mem = {}; try { mem = JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch (e) {}
+  let restore = null;
+  const _render = render;
+  render = async function () {
+    const r = await _render.apply(this, arguments);
+    if (restore != null) {
+      const y = restore; restore = null;
+      if (scrollY < 10) requestAnimationFrame(() => scrollTo(0, y));   // never yank someone who already scrolled
+    }
+    return r;
+  };
+  const _setView = setView;
+  const go = (v, anchor) => {
+    mem[UI.view] = scrollY; try { sessionStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {}
+    restore = anchor ? null : (mem[v] || 0);
+    _setView(v, anchor);
+  };
+
+  /* ---------- 4. Real history: Android back, iOS edge swipe, browser back ---------- */
+  // Sheets push an entry. A tab other than My Teams pushes one entry, so Back from any tab
+  // returns to My Teams first and only then leaves the app (Android's start-destination rule).
+  const _open = openSheet, _close = closeSheet;
+  let pending = null;
+  if (!history.state || !history.state.md) history.replaceState({ md: 'root' }, '', location.hash || '#home');   // Back always lands on a real tab
+  openSheet = function (type, args) {
+    const sh = _open(type, args);
+    history.pushState({ md: 'sheet', n: stack.length }, '');
+    showDock();
+    return sh;
+  };
+  closeSheet = function () {
+    if (history.state && history.state.md === 'sheet') history.back(); else _close();
+  };
+  setView = function (v, anchor) {
+    const st = history.state || {};
+    if (st.md === 'sheet') { pending = [v, anchor]; history.go(-st.n); return; }   // unwind sheets first
+    if (v !== UI.view) {
+      if (v === 'home' && st.md === 'tab') { history.back(); return; }           // hashchange brings us home
+      if (st.md === 'tab') history.replaceState({ md: 'tab' }, '', '#' + v);
+      else if (v !== 'home') history.pushState({ md: 'tab' }, '', '#' + v);
+    }
+    go(v, anchor);
+  };
+  addEventListener('popstate', e => {
+    const keep = e.state && e.state.md === 'sheet' ? e.state.n : 0;
+    while (stack.length > keep) _close();
+    if (pending && !stack.length) { const [v, a] = pending; pending = null; go(v, a); }
+  });
+
+  /* ---------- 5. Tab taps: animated icon, haptic, tap again to go to the top ---------- */
+  let suppress = false;
+  const pop = b => { b.classList.remove('nav-pop'); void b.offsetWidth; b.classList.add('nav-pop'); };
+  tabs.addEventListener('animationend', e => e.target.closest('button') && e.target.closest('button').classList.remove('nav-pop'));
+  tabs.addEventListener('click', e => {
+    const b = e.target.closest('button[data-go]'); if (!b) return;
+    if (suppress) { suppress = false; e.stopPropagation(); e.preventDefault(); return; }   // the long press already acted
+    pop(b); haptic();
+    if (b.dataset.go === UI.view) {
+      e.stopPropagation();                                   // don't let the app reset and re-render
+      if (scrollY > 4) scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' });
+      else { Data.bust(); render(true); }                    // already at the top: refresh
+    }
+  }, true);
+
+  /* ---------- 6. Hold a tab for shortcuts ---------- */
+  const open = v => (UI.view === v ? render() : setView(v));
+  const SHORTCUTS = {
+    home: () => S.teams.slice(0, 6).map(t => [t.name, () => openSheet('team', { team: t })]),
+    scores: () => [
+      ['Live now', () => { UI.filter = 'live'; UI.day = 0; open('scores'); }],
+      ['Today', () => { UI.filter = 'all'; UI.day = 0; open('scores'); }],
+      ['Tomorrow', () => { UI.filter = 'all'; UI.day = 1; open('scores'); }],
+    ],
+    leagues: () => S.leagues.slice(0, 6).map(id => [lg(id).name, () => { UI.league = id; open('leagues'); }]),
+    following: () => [['Search teams', () => { open('following'); setTimeout(() => { const q = $('#q'); if (q) { q.scrollIntoView({ block: 'center' }); q.focus(); } }, 350); }]],
+  };
+  let lp = null, menu = null;
+  tabs.addEventListener('pointerdown', e => {
+    suppress = false;
+    const b = e.target.closest('button[data-go]'); if (!b) return;
+    const items = (SHORTCUTS[b.dataset.go] || (() => []))(); if (!items.length) return;
+    lp = { x: e.clientX, y: e.clientY, t: setTimeout(() => { lp = null; suppress = true; haptic(); showMenu(b, items); }, 450) };
+  });
+  const cancel = () => { if (lp) { clearTimeout(lp.t); lp = null; } };
+  tabs.addEventListener('pointermove', e => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 10) cancel(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => tabs.addEventListener(t, cancel));
+  tabs.addEventListener('contextmenu', e => {               // also opens with a right-click or the keyboard menu key
+    e.preventDefault();
+    const b = e.target.closest('button[data-go]'); if (!b || menu) return;
+    const items = (SHORTCUTS[b.dataset.go] || (() => []))(); if (items.length) showMenu(b, items);
+  });
+  function showMenu(b, items) {
+    closeMenu(false); showDock();
+    const scrim = document.createElement('div'); scrim.className = 'nav-scrim';
+    const m = document.createElement('div'); m.className = 'nav-menu'; m.setAttribute('role', 'menu');
+    const name = b.textContent.trim(); m.setAttribute('aria-label', name + ' shortcuts');
+    m.innerHTML = '<b aria-hidden="true"></b>'; m.firstChild.textContent = name;
+    for (const [label, fn] of items) {
+      const x = document.createElement('button'); x.setAttribute('role', 'menuitem'); x.textContent = label;
+      x.addEventListener('click', () => { closeMenu(false); haptic(); fn(); });
+      m.append(x);
+    }
+    document.body.append(scrim, m);
+    const r = b.getBoundingClientRect(), w = m.offsetWidth;
+    m.style.left = Math.min(innerWidth - w - 12, Math.max(12, r.left + r.width / 2 - w / 2)) + 'px';
+    m.style.bottom = (innerHeight - tabs.getBoundingClientRect().top + 10) + 'px';
+    scrim.addEventListener('pointerdown', () => closeMenu(true));
+    m.addEventListener('keydown', e => {                   // arrow keys move through items
+      const bs = [...m.querySelectorAll('button')], i = bs.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); bs[(i + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus(); }
+    });
+    menu = { m, scrim, b };
+    m.querySelector('button').focus({ preventScroll: true });
+  }
+  function closeMenu(refocus) {
+    if (!menu) return; const { m, scrim, b } = menu; menu = null;
+    m.remove(); scrim.remove(); if (refocus) b.focus({ preventScroll: true });
+  }
+  addEventListener('keydown', e => { if (e.key === 'Escape' && menu) { e.stopImmediatePropagation(); closeMenu(true); } }, true);
+
+  /* ---------- 7. Swipe back from anywhere on a sheet; swipe between Match tabs ---------- */
+  // Rules so gestures never fight:
+  //  - vertical moves always scroll; a move must be clearly sideways (1.3x) before it counts
+  //  - touches that start in a sideways scroller (date strip, chips, wide tables) or a form field are ignored
+  //  - on the Match sheet a sideways swipe changes Summary/Lineups/Stats; swipe right from the
+  //    left 32 px edge, or swipe right on the first tab, still goes back
+  const scrollsSideways = el => {
+    for (; el && el !== document.body && !el.classList.contains('sheet'); el = el.parentElement) {
+      if (el.matches('input,textarea,select,[role=slider]')) return true;
+      if (/(auto|scroll)/.test(getComputedStyle(el).overflowX) && el.scrollWidth > el.clientWidth + 2) return true;
+    }
+    return false;
+  };
+  const segsOf = sh => sh.type === 'match' ? [...sh.el.querySelectorAll('.seg [data-tab]')].map(b => b.dataset.tab) : null;
+  let g = null;
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch' || !stack.length) return;
+    const sh = stack[stack.length - 1];
+    if (!sh.el.contains(e.target) || scrollsSideways(e.target)) return;
+    g = { sh, id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), mode: null, dx: 0 };
+  }, { passive: true });
+  document.addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.id) return;
+    const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+    if (!g.mode) {
+      if (Math.hypot(dx, dy) < 10) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.3) { g = null; return; }
+      const segs = segsOf(g.sh);
+      if (dx > 0 && (g.x0 < 32 || !segs || segs.indexOf(g.sh.tab) <= 0)) { g.mode = 'back'; g.sh.el.classList.add('nav-drag'); }
+      else if (segs) g.mode = 'seg';
+      else { g = null; return; }
+    }
+    g.dx = dx;
+    if (g.mode === 'back') g.sh.el.style.transform = `translateX(${Math.max(0, dx)}px)`;
+  }, { passive: true });
+  const endGesture = e => {
+    if (!g || e.pointerId !== g.id) return;
+    const { sh, mode, dx, t0 } = g; g = null; if (!mode) return;
+    const v = dx / Math.max(1, performance.now() - t0);
+    if (mode === 'back') {
+      sh.el.classList.remove('nav-drag');
+      if (e.type === 'pointerup' && (dx > innerWidth * 0.33 || v > 0.5)) { sh.el.style.transform = 'translateX(100%)'; haptic(); closeSheet(); }
+      else sh.el.style.transform = '';
+    } else if (Math.abs(dx) > 60 || Math.abs(v) > 0.4) {
+      const segs = segsOf(sh), i = segs.indexOf(sh.tab) + (dx < 0 ? 1 : -1);
+      if (i >= 0 && i < segs.length) { haptic(); sh.tab = segs[i]; paintSheet(sh, true); }
+    }
+  };
+  document.addEventListener('pointerup', endGesture);
+  document.addEventListener('pointercancel', endGesture);
+
+  /* ---------- 8. Badge that says what it means ---------- */
+  const bell = $('[data-alerts]'), _paintBadge = paintBadge;
+  paintBadge = function () {
+    _paintBadge.apply(this, arguments);
+    const n = S.unread;
+    if (bell) bell.setAttribute('aria-label', n > 0 ? `Alerts, ${n} new` : 'Alerts');
+  };
+  paintBadge();
+})();
+
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({view:UI.view,day:UI.day,filter:UI.filter,league:UI.league,lseg:UI.lseg}));
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
