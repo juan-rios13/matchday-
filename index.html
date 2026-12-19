@@ -421,6 +421,65 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .nav-menu button:active,.nav-menu button:focus-visible{background:rgba(255,255,255,.16);outline:none}
 @keyframes navMenu{from{opacity:0;transform:translateY(8px) scale(.96)}}
 </style>
+<style>
+/* Matchday UX laws layer: styles. Paste as the last <style> block (after the nav block). */
+
+/* Fitts's law: every control is at least 44 x 44 pt; tiny ones get an invisible larger hit area */
+.chip,.seg button,.btn,.note button,.mine button{min-height:44px}
+.tb .star{width:44px;height:44px;margin:-4px -8px -4px 0}
+.sw,.src,.ux-more-btn{position:relative}
+.sw::after,.src::after{content:"";position:absolute;inset:-8px}
+
+/* Proximity: a heading sits close to the content it labels, far from the content above */
+.sec{margin:30px 20px 8px}
+.teamrow+.sec,.note+.sec{margin-top:18px}
+
+/* Doherty threshold: instant press feedback, and a thin progress bar when a screen takes >120 ms */
+.btn,.chip,.ib,.star,.seg button,.dates button,.mine button,.ux-pick,.ux-more-btn,.ux-note button{transition:transform 120ms cubic-bezier(.2,.8,.2,1)}
+.btn:active,.chip:active,.ib:active,.star:active,.seg button:active,.dates button:active,.mine button:active,.ux-pick:active,.ux-more-btn:active,.ux-note button:active{transform:scale(.96)}
+.ux-load{position:fixed;left:0;right:0;top:0;z-index:70;height:3px;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,#7DB2FF 30%,#E6F0FF 50%,#7DB2FF 70%,transparent);background-size:200% 100%;transition:opacity 150ms}
+.ux-load.on{opacity:1;animation:uxLoad 900ms linear infinite}
+@keyframes uxLoad{from{background-position:100% 0}to{background-position:-100% 0}}
+
+/* Von Restorff: on My Teams, the live game is the one thing that glows */
+body[data-view=home] .card:has(.st.in){box-shadow:0 0 0 1px rgba(255,113,133,.55),0 0 28px -6px rgba(255,113,133,.55),var(--shadow)}
+
+/* Miller's law: long league cards show 5 games, then one clear "Show more" */
+.ux-hide{display:none!important}
+.ux-more-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;border:0;border-top:1px solid rgba(255,255,255,.12);background:none;color:var(--accent);font:600 14px var(--fb)}
+
+/* Hick's + Miller's law: settings and the data note fold away on Following */
+.ux-fold{margin:30px 16px 14px;border-radius:22px;background:var(--card);border:1px solid rgba(255,255,255,.2);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);overflow:hidden}
+.ux-fold>summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;cursor:pointer}
+.ux-fold>summary::-webkit-details-marker{display:none}
+.ux-fold>summary span{flex:1;display:flex;flex-direction:column;gap:2px}
+.ux-fold>summary small{color:var(--mute);font-size:13px}
+.ux-fold>summary svg{transition:transform 200ms;opacity:.6}
+.ux-fold[open]>summary svg{transform:rotate(90deg)}
+.ux-fold>.card{margin:0 0 8px;border:0;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.ux-fold>.sec{margin:14px 16px 6px}
+
+/* Tesler's law: one-tap popular teams on the first screen */
+.ux-picks{position:relative;z-index:1;margin:18px 0 14px}
+.ux-picks p{margin:0 0 10px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.ux-picks div{display:flex;flex-wrap:wrap;gap:8px}
+.ux-pick{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 8px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#E6F0FF;font:600 14px var(--fb)}
+.ux-pick .dot{width:24px;height:24px}
+.hero0 .btn.ux-ghost{background:transparent;color:#E6F0FF;border:1px solid rgba(255,255,255,.45);box-shadow:none}
+
+/* Peak-end rule: the peak (a goal or final for your team) and the end (caught up, confirmations) feel good */
+.toast.ux-peak{background:linear-gradient(135deg,#E6F0FF,#A9CBFF);color:#091747;box-shadow:0 0 0 1px rgba(255,255,255,.6),0 12px 40px -6px rgba(59,130,246,.8)}
+.toast.ux-peak.show{animation:uxPeak 400ms cubic-bezier(.2,.8,.2,1)}
+@keyframes uxPeak{0%{transform:translateY(-140%) scale(.9)}70%{transform:translateY(0) scale(1.03)}100%{transform:none}}
+.ux-end{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 16px 6px;color:var(--ink);font-weight:600;font-size:15px}
+.ux-end i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(125,178,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);font-style:normal;color:#A9CBFF}
+.ux-note{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:45;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 14px;border-radius:18px;background:rgba(230,240,255,.95);color:#091747;box-shadow:0 14px 34px -8px rgba(2,8,40,.7);transform:translateY(20px);opacity:0;pointer-events:none;transition:transform 220ms cubic-bezier(.2,.8,.2,1),opacity 220ms}
+.ux-note.show{transform:none;opacity:1;pointer-events:auto}
+.ux-note i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1746A2;color:#fff;font-style:normal;font-size:15px;flex:none}
+.ux-note span{flex:1;display:flex;flex-direction:column;font-size:14px;line-height:1.25}
+.ux-note small{opacity:.75;font-size:12px}
+.ux-note button{min-height:44px;padding:0 14px;border:0;border-radius:12px;background:rgba(9,23,71,.1);color:#0D2C8E;font:700 14px var(--fb)}
+</style>
 
 <button class="toast" id="toast" aria-live="assertive"></button>
 
@@ -1055,6 +1114,143 @@ function start(data){data=data||{};const h=location.hash.slice(1);UI.view=TITLES
     if (bell) bell.setAttribute('aria-label', n > 0 ? `Alerts, ${n} new` : 'Alerts');
   };
   paintBadge();
+})();
+
+/* Matchday UX laws layer: behaviour.
+   Paste INSIDE the app's <script> { ... } block, after the navigation upgrade and above
+   `const hot=window.claude&&window.claude.hot;`. No libraries. Wraps render, toggleTeam and toast.
+   Laws already met by the app and left alone: Jakob's (standard tab bar, back chevron, search
+   field) and serial position (live first, Edit last, Your teams first, settings last). */
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const haptic = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} };
+
+  /* Doherty threshold: a progress bar if a screen takes longer than 120 ms */
+  const bar = document.createElement('div'); bar.className = 'ux-load'; bar.setAttribute('aria-hidden', 'true'); document.body.append(bar);
+  let pend = 0, barT = 0, forceBar = false;
+  const startLoad = () => { if (pend++ === 0) { clearTimeout(barT); barT = setTimeout(() => bar.classList.add('on'), 120); } };
+  const endLoad = () => { if (--pend <= 0) { pend = 0; clearTimeout(barT); bar.classList.remove('on'); } };
+  let wantSettings = false;
+  document.addEventListener('click', e => {           // capture: runs before the app's and the nav's handlers
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.closest('.tabs') && b.dataset.go === UI.view && scrollY <= 4 && !stack.length) forceBar = true;   // tap-again refresh
+    if (b.dataset.anchor === 'data') wantSettings = true;
+    if (b.dataset.retry != null) { b.textContent = 'Retrying…'; b.disabled = true; startLoad(); setTimeout(endLoad, 4000); }
+  }, true);
+
+  const _render = render;
+  render = async function (soft) {
+    document.body.dataset.view = UI.view;
+    const show = !soft || forceBar; forceBar = false;
+    if (show) startLoad();
+    try { return await _render.apply(this, arguments); }
+    finally { if (show) endLoad(); post(); }
+  };
+  function post() {
+    const v = $('#view'); if (!v) return;
+    if (UI.view === 'home') home(v);
+    if (UI.view === 'home' || UI.view === 'scores') chunk(v);
+    if (UI.view === 'following') fold(v);
+  }
+
+  /* Miller's law: a league card shows 5 games, plus any live ones, then "Show N more".
+     What you expand stays expanded through the 30-second refreshes. */
+  const expanded = new Set();
+  function chunk(v) {
+    for (const card of v.querySelectorAll('.card')) {
+      const head = card.querySelector('.lg'); if (!head || card.querySelector('.ux-more-btn')) continue;
+      const key = UI.view + '|' + UI.day + '|' + head.textContent.trim();
+      if (expanded.has(key)) continue;
+      const rows = [...card.children].filter(e => e.classList.contains('m'));
+      if (rows.length <= 6) continue;
+      const extra = rows.slice(5).filter(r => !r.querySelector('.st.in'));   // never hide a live game
+      if (!extra.length) continue;
+      extra.forEach(r => r.classList.add('ux-hide'));
+      const b = document.createElement('button');
+      b.className = 'ux-more-btn'; b.type = 'button';
+      b.textContent = `Show ${extra.length} more`;
+      b.addEventListener('click', () => { expanded.add(key); extra.forEach(r => r.classList.remove('ux-hide')); b.remove(); extra[0].focus({ preventScroll: true }); });
+      card.append(b);
+    }
+  }
+
+  /* Hick's law: settings and the data note fold into one row on Following */
+  function fold(v) {
+    const sec = v.querySelector('.sec#data'); if (!sec) return;
+    const card = sec.nextElementSibling;
+    const about = [...v.querySelectorAll('.sec')].find(s => /About the data/.test(s.textContent));
+    const aboutCard = about && about.nextElementSibling;
+    const d = document.createElement('details'); d.className = 'ux-fold'; d.id = 'data';
+    d.innerHTML = '<summary><span><b>Settings &amp; data</b><small>Data source, refresh, logos, clock, reset</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></summary>';
+    sec.before(d); sec.removeAttribute('id'); sec.remove();
+    if (card) d.append(card);
+    if (about) { d.append(about); if (aboutCard) d.append(aboutCard); }
+    if (wantSettings) { d.open = true; wantSettings = false; }
+  }
+
+  /* Tesler's law + Von Restorff: one-tap popular teams on the empty My Teams screen, with
+     the picks as the one standout and "Browse all teams" as the quieter second option.
+     Peak-end: a calm "You're all caught up" end to the My Teams list. */
+  const PICKS = [['eng.1', 'Arsenal'], ['eng.1', 'Liverpool'], ['eng.1', 'Manchester City'], ['nfl', 'Dallas Cowboys'], ['nfl', 'Houston Texans'], ['college-football', 'Texas Longhorns']];
+  const pickTeams = () => PICKS.map(([lid, name]) => { const L = lg(lid), i = (TEAMS[lid] || []).findIndex(a => a[0] === name); return i < 0 ? null : steam(L, i); }).filter(Boolean);
+  const picked = new Map();
+  function home(v) {
+    const hero = v.querySelector('.hero0');
+    if (hero && !hero.querySelector('.ux-picks')) {
+      const ts = pickTeams(); ts.forEach(t => picked.set(t.key, t));
+      const box = document.createElement('div'); box.className = 'ux-picks'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Popular teams');
+      box.innerHTML = '<p>Popular picks</p><div>' + ts.map(t => `<button class="ux-pick" type="button" data-ux-pick="${esc(t.key)}" aria-label="Follow ${esc(t.name)}">${dot(t)}${esc(shortName(t.name))}</button>`).join('') + '</div>';
+      const btn = hero.querySelector('.btn');
+      if (btn) { btn.before(box); btn.textContent = 'Browse all teams'; btn.classList.add('ux-ghost'); } else hero.append(box);
+    }
+    const mini = [...v.querySelectorAll('p.mini')].pop();
+    if (S.teams.length && mini && !v.querySelector('.ux-end')) {
+      const end = document.createElement('div'); end.className = 'ux-end';
+      end.innerHTML = '<i aria-hidden="true">✓</i>You\u2019re all caught up';
+      mini.before(end);
+    }
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-ux-pick]'); if (!b) return;
+    const t = picked.get(b.dataset.uxPick); if (!t) return;
+    toggleTeam(t); render();
+  });
+
+  /* Peak-end + Doherty: every follow or unfollow is confirmed at once, with Undo */
+  const note = document.createElement('div'); note.className = 'ux-note'; note.setAttribute('role', 'status'); note.setAttribute('aria-live', 'polite');
+  document.body.append(note);
+  let noteT = 0;
+  function confirm(title, sub, undo) {
+    note.innerHTML = '<i aria-hidden="true">✓</i><span><b></b><small></small></span>' + (undo ? '<button type="button">Undo</button>' : '');
+    note.querySelector('b').textContent = title; note.querySelector('small').textContent = sub || '';
+    if (undo) note.querySelector('button').addEventListener('click', () => { hideNote(); undo(); });
+    note.classList.add('show'); haptic();
+    clearTimeout(noteT); noteT = setTimeout(hideNote, 4000);
+  }
+  function hideNote() { note.classList.remove('show'); }
+  function syncFollowUI() {
+    const on = k => S.teams.some(f => f.key === k);
+    document.querySelectorAll('[data-ft]').forEach(x => { if (x.classList.contains('tb')) x.setAttribute('aria-pressed', on(x.dataset.ft)); else x.textContent = on(x.dataset.ft) ? 'Following ★' : 'Follow'; });
+    if (UI.view === 'following') paintMine(); else if (!stack.length) render(true);
+  }
+  const _toggle = toggleTeam;
+  toggleTeam = function (t) {
+    const was = S.teams.some(f => f.key === t.key);
+    _toggle(t);
+    confirm(was ? `Unfollowed ${shortName(t.name)}` : `Following ${shortName(t.name)}`,
+      was ? 'Removed from My Teams.' : 'Their games now lead My Teams.',
+      () => { _toggle(t); syncFollowUI(); });
+  };
+
+  /* Peak-end: a goal, kick-off or final for your team is the peak, so it gets the standout toast */
+  const _toast = toast;
+  toast = function (a) {
+    _toast(a);
+    const el = $('#toast'), peak = /^(Goal|Full time|Final)|score \(/.test(a.title || '');
+    el.classList.toggle('ux-peak', peak);
+    if (peak) haptic();
+  };
 })();
 
 const hot=window.claude&&window.claude.hot;
