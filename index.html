@@ -10,6 +10,24 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Matchday">
 <title>Matchday</title>
+<meta name="description" content="Matchday: live scores, next games and results for the soccer and American football teams you follow.">
+<link rel="canonical" href="https://juan-rios13.github.io/matchday-/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Matchday">
+<meta property="og:title" content="Matchday: your teams, live">
+<meta property="og:description" content="Live scores, next games and results for the teams you follow. Soccer and American football.">
+<meta property="og:url" content="https://juan-rios13.github.io/matchday-/">
+<meta property="og:image" content="https://juan-rios13.github.io/matchday-/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Matchday app: a live Texans vs Colts score card on a dark background with a lime accent">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Matchday: your teams, live">
+<meta name="twitter:description" content="Live scores, next games and results for the teams you follow.">
+<meta name="twitter:image" content="https://juan-rios13.github.io/matchday-/og.png">
+<link rel="icon" href="https://juan-rios13.github.io/matchday-/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="https://juan-rios13.github.io/matchday-/apple-touch-icon.png">
+
 <meta name="claude:search" content="A mobile-first soccer and American football score tracker in the style of FotMob and theScore. Follow teams and leagues to get a My Teams feed of live, upcoming and recent games, plus a scores feed by date, league tables, match pages with timelines, lineups and stats, and in-app score alerts. Dark pitch-green header with a thumb-friendly bottom tab bar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -338,15 +356,15 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 @keyframes navPop{0%{transform:scale(.82)}55%{transform:translateY(-2px) scale(1.14)}100%{transform:none}}
 
 /* ---------- 4. Swipe back on sheets ---------- */
-.sheet{touch-action:pan-y pinch-zoom;box-shadow:-18px 0 40px -10px rgba(2,8,40,.6)}
+.sheet{touch-action:pan-y pinch-zoom;box-shadow:-18px 0 40px -10px rgba(4,6,2,.6)}
 .sheet.nav-drag{transition:none!important}
 
 /* ---------- 5. Long-press shortcut menu ---------- */
 .nav-scrim{position:fixed;inset:0;z-index:35}
-.nav-menu{position:fixed;z-index:36;min-width:210px;max-width:calc(100vw - 24px);padding:6px;border-radius:22px;background:rgba(13,44,142,.72);-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);border:1px solid rgba(255,255,255,.22);box-shadow:0 18px 40px -10px rgba(2,8,40,.75),inset 0 1px 0 rgba(255,255,255,.25);transform-origin:50% 100%;animation:navMenu 200ms var(--nav-ease)}
+.nav-menu{position:fixed;z-index:36;min-width:210px;max-width:calc(100vw - 24px);padding:6px;border-radius:22px;background:rgba(13,44,142,.72);-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);border:1px solid rgba(255,255,255,.22);box-shadow:0 18px 40px -10px rgba(4,6,2,.75),inset 0 1px 0 rgba(255,255,255,.25);transform-origin:50% 100%;animation:navMenu 200ms var(--nav-ease)}
 .nav-menu b{display:block;padding:8px 14px 4px;font:600 12px/1 var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .nav-menu button{display:flex;align-items:center;width:100%;min-height:44px;padding:0 14px;border:0;border-radius:16px;background:none;color:var(--ink);font:600 15px/1.2 var(--fb);text-align:left}
-.nav-menu button:active,.nav-menu button:focus-visible{background:rgba(255,255,255,.16);outline:none}
+.nav-menu button:active,.nav-menu button:focus-visible{background:rgba(255,255,255,.16)}
 @keyframes navMenu{from{opacity:0;transform:translateY(8px) scale(.96)}}
 /* Matchday UX laws layer: styles. Paste as the last style block (after the nav block). */
 
@@ -399,7 +417,7 @@ body[data-view=home] .card:has(.st.in){box-shadow:0 0 0 1px rgba(255,113,133,.55
 @keyframes uxPeak{0%{transform:translateY(-140%) scale(.9)}70%{transform:translateY(0) scale(1.03)}100%{transform:none}}
 .ux-end{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 16px 6px;color:var(--ink);font-weight:600;font-size:15px}
 .ux-end i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(125,178,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);font-style:normal;color:#A9CBFF}
-.ux-note{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:45;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 14px;border-radius:18px;background:rgba(230,240,255,.95);color:#091747;box-shadow:0 14px 34px -8px rgba(2,8,40,.7);transform:translateY(20px);opacity:0;pointer-events:none;transition:transform 220ms cubic-bezier(.2,.8,.2,1),opacity 220ms}
+.ux-note{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:45;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 14px;border-radius:18px;background:rgba(230,240,255,.95);color:#091747;box-shadow:0 14px 34px -8px rgba(4,6,2,.7);transform:translateY(20px);opacity:0;pointer-events:none;transition:transform 220ms cubic-bezier(.2,.8,.2,1),opacity 220ms}
 .ux-note.show{transform:none;opacity:1;pointer-events:auto}
 .ux-note i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1746A2;color:#fff;font-style:normal;font-size:15px;flex:none}
 .ux-note span{flex:1;display:flex;flex-direction:column;font-size:14px;line-height:1.25}
@@ -446,7 +464,7 @@ body[data-view=home] .card:has(.st.in){box-shadow:0 0 0 1px rgba(255,113,133,.55
 .tl .ht{position:relative;margin:4px 0;border-radius:999px;background:#12348F;box-shadow:0 0 0 1px rgba(255,255,255,.2);justify-self:center;width:max-content;margin-inline:auto;padding:4px 14px}
 /* Lime Court theme: near-black base, one lime accent, solid rounded cards, pill controls.
    Replaces Royal Sapphire glass. Kept as the LAST style block so it also restyles the nav and UX layers. */
-:root:root:root{color-scheme:dark;--bg:#0B0D0A;--card:#161914;--ink:#F3F6EE;--mute:#9BA196;--line:rgba(255,255,255,.08);--chip:#20241D;--accent:#C8F31D;--me:rgba(200,243,29,.1);--sel:rgba(200,243,29,.14);--pitch:#C8F31D;--on:#0B0D0A;--live:#FF5252;--star:#C8F31D;--w:#7BD88F;--d:#8A9080;--l:#FF6B6B;--glass:rgba(11,13,10,.84);--shadow:inset 0 1px 0 rgba(255,255,255,.04),0 12px 26px -14px rgba(0,0,0,.7);--glow:40%;--fd:'Poppins',Geist,system-ui,sans-serif;--lime:#C8F31D;--raised:#1E221B}
+:root:root:root{color-scheme:dark;--bg:#0B0D0A;--card:#161914;--ink:#F3F6EE;--mute:#9BA196;--line:rgba(255,255,255,.08);--chip:#20241D;--accent:var(--lime);--me:rgba(200,243,29,.1);--sel:rgba(200,243,29,.14);--pitch:var(--lime);--on:#0B0D0A;--live:#FF5252;--star:var(--lime);--w:#7BD88F;--d:#8A9080;--l:#FF6B6B;--glass:rgba(11,13,10,.84);--shadow:inset 0 1px 0 rgba(255,255,255,.04),0 12px 26px -14px rgba(0,0,0,.7);--glow:40%;--fd:'Poppins',Geist,system-ui,sans-serif;--lime:#C8F31D;--raised:#1E221B}
 html,body{background:radial-gradient(90% 45% at 50% -5%,rgba(200,243,29,.08),transparent 70%),#0B0D0A}
 body::before{display:none}
 
@@ -525,7 +543,7 @@ body[data-view=home] .card:has(.st.in){box-shadow:0 0 0 1px rgba(255,82,82,.45),
 .ux-note button{background:rgba(11,13,10,.08);color:#0B0D0A}
 .nav-menu{background:rgba(24,27,22,.96);border-color:rgba(255,255,255,.1)}
 .nav-menu button:active,.nav-menu button:focus-visible{background:rgba(200,243,29,.14)}
-.ux-load{background:linear-gradient(90deg,transparent,#C8F31D 35%,#F3F6EE 50%,#C8F31D 65%,transparent);background-size:200% 100%}
+.ux-load{background:linear-gradient(90deg,transparent,var(--lime) 35%,#F3F6EE 50%,var(--lime) 65%,transparent);background-size:200% 100%}
 .ux-dim{background:rgba(0,0,0,.7)}
 .ux-fold>summary svg{color:var(--lime);opacity:1}
 .ux-hint b{color:var(--lime)}
@@ -548,9 +566,9 @@ body[data-view=home] .card:has(.st.in){box-shadow:0 0 0 1px rgba(255,82,82,.45),
 .nav-menu button{border-radius:16px}        /* menu 22 - padding 6 */
 
 /* Gradients interpolated in OKLCH so they never go grey in the middle */
-html,body{background:radial-gradient(90% 45% at 50% -5% in oklch,rgb(200 243 29 / .08),transparent 70%),#0B0D0A}
+html,body{background:radial-gradient(90% 45% at 50% -5% in oklch,color-mix(in oklch,var(--lime) 8%,transparent),transparent 70%),#0B0D0A}
 .hero0{background:linear-gradient(160deg in oklch,#1C2117,#141711)}
-.ux-load{background:linear-gradient(90deg in oklch,transparent,#C8F31D 35%,#F3F6EE 50%,#C8F31D 65%,transparent);background-size:200% 100%}
+.ux-load{background:linear-gradient(90deg in oklch,transparent,var(--lime) 35%,#F3F6EE 50%,var(--lime) 65%,transparent);background-size:200% 100%}
 
 /* Edge fades on sideways rows: only the side with more to scroll fades, so the peeking
    card (closure) stays visible and the first card at rest is never faded */
@@ -562,8 +580,8 @@ html,body{background:radial-gradient(90% 45% at 50% -5% in oklch,rgb(200 243 29 
 .ux-swap svg{animation:uxSwap 320ms cubic-bezier(.2,.8,.2,1)}
 @keyframes uxSwap{0%{filter:blur(4px);opacity:.2;transform:scale(.7)}60%{filter:blur(0);opacity:1;transform:scale(1.18)}100%{transform:none}}
 .ux-pulse{position:relative}
-.ux-pulse::after{content:"";position:absolute;inset:-2px;border-radius:inherit;box-shadow:0 0 0 0 rgb(200 243 29 / .55);animation:uxPulse 520ms ease-out forwards;pointer-events:none}
-@keyframes uxPulse{to{box-shadow:0 0 0 12px rgb(200 243 29 / 0)}}
+.ux-pulse::after{content:"";position:absolute;inset:-2px;border-radius:inherit;box-shadow:0 0 0 0 color-mix(in oklch,var(--lime) 55%,transparent);animation:uxPulse 520ms ease-out forwards;pointer-events:none}
+@keyframes uxPulse{to{box-shadow:0 0 0 12px color-mix(in oklch,var(--lime) 0%,transparent)}}
 
 /* Number odometer: a changed score rolls the old value up and the new one in */
 .ux-odo{display:inline-grid;overflow:hidden;vertical-align:bottom;height:1.15em;line-height:1.15em}
@@ -614,7 +632,7 @@ html,body{background:radial-gradient(90% 45% at 50% -5% in oklch,rgb(200 243 29 
 @keyframes bkPop{0%{transform:scale(.6)}50%{transform:scale(1.3)}100%{transform:none}}
 .bk-pop{position:relative}
 .bk-pop::before{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;pointer-events:none;
-  box-shadow:0 -16px 0 #C8F31D,14px -8px 0 #C8F31D,14px 8px 0 #C8F31D,0 16px 0 #C8F31D,-14px 8px 0 #C8F31D,-14px -8px 0 #C8F31D;animation:bkBurst 420ms ease-out forwards}
+  box-shadow:0 -16px 0 var(--lime),14px -8px 0 var(--lime),14px 8px 0 var(--lime),0 16px 0 var(--lime),-14px 8px 0 var(--lime),-14px -8px 0 var(--lime);animation:bkBurst 420ms ease-out forwards}
 @keyframes bkBurst{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(1.4)}}
 
 /* Bouncy switch: the thumb overshoots a little and settles */
@@ -649,8 +667,69 @@ body[data-view=home] .st.in::after{content:"";position:absolute;inset:-5px;borde
 @keyframes uxLive{0%,100%{opacity:0;transform:scale(.92)}50%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){body[data-view=home] .st.in::after{animation:none;opacity:0}}
 .m.ux-goal{animation:uxGoal 900ms ease-out}
-@keyframes uxGoal{0%{background:rgb(200 243 29 / .28)}100%{background:transparent}}
+@keyframes uxGoal{0%{background:color-mix(in oklch,var(--lime) 28%,transparent)}100%{background:transparent}}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
+
+/* ===== Polish pass ===== */
+/* 1. Fewer alignment lines: everything sits on two left edges, 16 (screen gutter) and 33 (content inside cards) */
+.sec{margin-left:16px;margin-right:16px}
+.nav-lt{padding:0 16px}
+.chips{padding-left:16px;padding-right:16px}
+.tg{padding-left:16px;padding-right:16px}
+.mine{padding:12px 16px}
+.prose{padding-left:16px;padding-right:16px}
+.lhead>button:first-child{padding:0 12px}
+.hero0{padding:30px 16px}
+.note{padding:10px 16px}
+
+/* 3. 24 fps or more: the two looping effects move a layer instead of repainting a gradient */
+.sk{position:relative;overflow:hidden;background:var(--card);animation:none}
+.sk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgb(243 246 238 / .06),transparent);transform:translateX(-100%);animation:skMove 1.2s ease-in-out infinite;will-change:transform}
+@keyframes skMove{to{transform:translateX(100%)}}
+.ux-load{overflow:hidden;background:transparent!important}
+.ux-load::after{content:"";position:absolute;top:0;bottom:0;left:0;width:50%;background:linear-gradient(90deg in oklch,transparent,var(--lime),#F3F6EE,var(--lime),transparent);transform:translateX(-100%);will-change:transform}
+.ux-load.on{animation:none}
+.ux-load.on::after{animation:loadMove 900ms cubic-bezier(.4,0,.2,1) infinite}
+@keyframes loadMove{to{transform:translateX(200%)}}
+
+/* 5. Buttons stay on one line */
+.btn,.chip,.seg button,.ux-pick,.note button,.ux-note button,.tabs button,.ux-more-btn,.src{white-space:nowrap}
+.ux-pick,.nav-menu button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 6. Eased gradients: the edge fades follow an ease curve, so there is no visible band */
+.ux-fade-r{-webkit-mask-image:linear-gradient(270deg,transparent,rgb(0 0 0 / .02) 1.6%,rgb(0 0 0 / .08) 3.4%,rgb(0 0 0 / .19) 5.2%,rgb(0 0 0 / .38) 7.2%,rgb(0 0 0 / .62) 9%,rgb(0 0 0 / .86) 11%,#000 13%);mask-image:linear-gradient(270deg,transparent,rgb(0 0 0 / .02) 1.6%,rgb(0 0 0 / .08) 3.4%,rgb(0 0 0 / .19) 5.2%,rgb(0 0 0 / .38) 7.2%,rgb(0 0 0 / .62) 9%,rgb(0 0 0 / .86) 11%,#000 13%)}
+.ux-fade-l{-webkit-mask-image:linear-gradient(90deg,transparent,rgb(0 0 0 / .02) 1.6%,rgb(0 0 0 / .08) 3.4%,rgb(0 0 0 / .19) 5.2%,rgb(0 0 0 / .38) 7.2%,rgb(0 0 0 / .62) 9%,rgb(0 0 0 / .86) 11%,#000 13%);mask-image:linear-gradient(90deg,transparent,rgb(0 0 0 / .02) 1.6%,rgb(0 0 0 / .08) 3.4%,rgb(0 0 0 / .19) 5.2%,rgb(0 0 0 / .38) 7.2%,rgb(0 0 0 / .62) 9%,rgb(0 0 0 / .86) 11%,#000 13%)}
+.ux-fade-l.ux-fade-r{-webkit-mask-image:linear-gradient(90deg,transparent,rgb(0 0 0 / .02) 1.6%,rgb(0 0 0 / .08) 3.4%,rgb(0 0 0 / .19) 5.2%,rgb(0 0 0 / .38) 7.2%,rgb(0 0 0 / .62) 9%,rgb(0 0 0 / .86) 11%,#000 13%),linear-gradient(270deg,transparent,rgb(0 0 0 / .02) 1.6%,rgb(0 0 0 / .08) 3.4%,rgb(0 0 0 / .19) 5.2%,rgb(0 0 0 / .38) 7.2%,rgb(0 0 0 / .62) 9%,rgb(0 0 0 / .86) 11%,#000 13%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,rgb(0 0 0 / .02) 1.6%,rgb(0 0 0 / .08) 3.4%,rgb(0 0 0 / .19) 5.2%,rgb(0 0 0 / .38) 7.2%,rgb(0 0 0 / .62) 9%,rgb(0 0 0 / .86) 11%,#000 13%),linear-gradient(270deg,transparent,rgb(0 0 0 / .02) 1.6%,rgb(0 0 0 / .08) 3.4%,rgb(0 0 0 / .19) 5.2%,rgb(0 0 0 / .38) 7.2%,rgb(0 0 0 / .62) 9%,rgb(0 0 0 / .86) 11%,#000 13%);mask-composite:intersect}
+html,body{background:radial-gradient(90% 45% at 50% -5% in oklch,color-mix(in oklch,var(--lime) 8%,transparent),color-mix(in oklch,var(--lime) 5.5%,transparent) 22%,color-mix(in oklch,var(--lime) 3%,transparent) 40%,color-mix(in oklch,var(--lime) 1.2%,transparent) 56%,color-mix(in oklch,var(--lime) .3%,transparent) 66%,transparent 72%),#0B0D0A}
+
+/* 7. Slashed zeros in code */
+code,pre,kbd{font-family:var(--fm);font-variant-numeric:slashed-zero;font-feature-settings:"zero" 1}
+
+/* 8. Fade overlaps as a group: a card fades in; the rows inside it only move, so nothing double-fades */
+.card > .m.ux-in{animation-name:uxRiseMove}
+@keyframes uxRiseMove{from{transform:translateY(8px)}}
+
+/* 9. Highlights stick out past the text */
+mark.ux-hl{background:color-mix(in oklch,var(--lime) 30%,transparent);color:inherit;border-radius:5px;padding:0 .18em;margin:0 -.18em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+/* 11. Keep the focus ring, visible on dark and on lime */
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.btn:focus-visible,.chip[aria-pressed=true]:focus-visible,.seg button[aria-pressed=true]:focus-visible,.tabs button[aria-current=page]:focus-visible,.toast.ux-peak:focus-visible{outline-color:var(--ink)}
+input:focus-visible{outline-offset:0}
+
+/* 13. No thin small text: anything under 13 px is at least medium weight */
+small,.mini,.legend,.bk-why,.lg small,.st small,.tw,.ux-note small,.al small,.tl .e small,.hint,.ux-hint{font-weight:500}
+
+/* 14. Urgency in words: live games say LIVE, not only red */
+.ux-lw{font:700 10px/1 var(--fb);letter-spacing:.07em;text-transform:uppercase}
+.st.in:has(.ux-lw){border-radius:12px;line-height:1.25}
+
+/* 16. Tinted shadows: shadows take the hue of what they sit on */
+:root:root:root{--shadow:inset 0 1px 0 rgb(243 246 238 / .04),0 12px 26px -14px rgb(3 5 1 / .75)}
+.btn:not(.ghost),.chip[aria-pressed=true],.tabs button[aria-current=page]{box-shadow:0 6px 18px -8px color-mix(in oklch,var(--lime) 55%,transparent)}
+
+/* 17. Hang the quote marks */
+.prose,.prose p,.hero0 p,.ux-end{hanging-punctuation:first allow-end last}
 </style>
 </head>
 <body>
@@ -737,7 +816,7 @@ const STAR='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="
 const LOGO={ok:0,fail:0};
 const logoOn=()=>S.settings.logos!==false&&!(LOGO.fail>=3&&LOGO.ok===0);
 const img=t=>t&&t.logo&&/^https:\/\//.test(t.logo)&&logoOn()?`<img src="${esc(t.logo)}" alt="" loading="lazy" decoding="async">`:'';
-const txt=c=>{const h=String(c||'').replace('#','');if(h.length!==6)return'#fff';const n=parseInt(h,16),L=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)},Y=.2126*L(n>>16)+.7152*L((n>>8)&255)+.0722*L(n&255);return(1.05/(Y+.05))>=(Y+.05)/(.0118+.05)?'#fff':'#101828'};
+const txt=c=>{const h=String(c||'').replace('#','');if(h.length!==6)return'#fff';const n=parseInt(h,16),L=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)},Y=.2126*L(n>>16)+.7152*L((n>>8)&255)+.0722*L(n&255);return(1.05/(Y+.05))>=(Y+.05)/(.0118+.05)?'#fff':'#0B0D0A'};
 const dot=t=>`<i class="dot" style="--c:${esc(t.color)};color:${txt(t.color)}"><span class="ab">${esc(String(t.abbr||'').slice(0,3))}</span>${img(t)}</i>`;
 const BACK='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>';
 const BALL='<svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 7l4 3-1.5 5h-5L8 10z" fill="var(--card)"/></svg>';
@@ -944,7 +1023,7 @@ async function vLeagues(v,tok,soft){const order=[...LEAGUES].sort((a,b)=>(S.leag
  if(!soft)v.innerHTML=`<div class="chips">${order.map(x=>`<button class="chip" data-lg="${esc(x.id)}" aria-pressed="${x.id===UI.league}">${S.leagues.includes(x.id)?'<span class="fav">★</span>':''}${esc(x.name)}</button>`).join('')}</div>
   <div class="seg"><button data-seg="table" aria-pressed="${UI.lseg==='table'}">Table</button><button data-seg="matches" aria-pressed="${UI.lseg==='matches'}">Matches</button></div>
   <div class="lhead card" style="margin-bottom:12px"><button data-lg-open="${esc(L.id)}">${esc(L.name)} <small>${esc(SPORTS[L.sport]||'')}</small></button><button class="star" data-fl="${esc(L.id)}" aria-pressed="${S.leagues.includes(L.id)}" aria-label="Follow ${esc(L.name)}">${STAR}</button></div><div id="list">${skel(8)}</div>`;
- if(!soft){const c=v.querySelector('.chips [aria-pressed=true]');if(c)c.parentElement.scrollLeft=c.offsetLeft-12}
+ if(!soft){const c=v.querySelector('.chips [aria-pressed=true]');if(c)c.parentElement.scrollLeft=c.offsetLeft-16}
  let html='';if(UI.lseg==='table'){const g=await Data.run('standings',L.id);if(tok!==RT)return;html=g.length?tableHTML(g,L):`<div class="card"><div class="empty">${TEAMS[L.id]?'No table available.':'No sample data for this league. Its table appears once live data is connected.'}</div></div>`}
  else{const ms=await Data.run('range',L.id,ymd(dayStart(-7)),ymd(dayStart(10)));if(tok!==RT)return;const by=new Map();for(const m of ms.sort(byKo)){const k=fmtDay(m.ko);if(!by.has(k))by.set(k,[]);by.get(k).push(m)}
   html=by.size?[...by].map(([k,list])=>`<div class="sec"><h2>${esc(k)}</h2></div>`+card(list,'',dnum(new Date(list[0].ko)))).join(''):`<div class="card"><div class="empty">${inSeason(L,new Date())?'No matches in the next 10 days.':'Season break. No matches scheduled right now.'}</div></div>`}
@@ -964,7 +1043,7 @@ async function vFollowing(v,tok,soft){if(soft)return;
  <div class="sec" id="data"><h2>Settings</h2></div>
  <div class="card">
   <div class="set"><div><b>Data source</b><small>${Data.mode==='live'?'Connected to the live feed.':'Using sample data. '+esc(S.settings.source==='sample'?'':Data.err)}</small></div></div>
-  <div class="seg" style="margin-top:0"><button data-src="auto" aria-pressed="${S.settings.source!=='sample'}">Live, sample fallback</button><button data-src="sample" aria-pressed="${S.settings.source==='sample'}">Sample only</button></div>
+  <div class="seg" style="margin-top:0"><button data-src="auto" aria-pressed="${S.settings.source!=='sample'}">Live feed</button><button data-src="sample" aria-pressed="${S.settings.source==='sample'}">Sample only</button></div>
   <div class="set"><div><b>Auto-refresh</b><small>Update scores and check alerts every 30 seconds</small></div><button class="sw" role="switch" data-sw="refresh" aria-checked="${S.settings.refresh}" aria-label="Auto-refresh"></button></div>
   <div class="set"><div><b>Team logos</b><small>${logoOn()||S.settings.logos===false?'Loaded from ESPN when this page runs on its own web address':'Blocked in this viewer, so coloured badges show instead'}</small></div><button class="sw" role="switch" data-sw="logos" aria-checked="${S.settings.logos!==false}" aria-label="Team logos"></button></div>
   <div class="set"><div><b>24-hour clock</b></div><button class="sw" role="switch" data-sw="h24" aria-checked="${S.settings.h24}" aria-label="24-hour clock"></button></div>
@@ -1857,6 +1936,37 @@ const BK = (() => {
       el.addEventListener('animationend', end);
     });
   });
+})();
+
+
+/* Polish pass: urgency in words, search highlights */
+(() => {
+  'use strict';
+  /* 14. Every live status says LIVE in words (screen readers hear it too) */
+  const word = root => root.querySelectorAll('.st.in:not([data-lw])').forEach(st => { st.dataset.lw = '1'; st.insertAdjacentHTML('afterbegin', '<b class="ux-lw">Live</b><br>'); });
+  HOOK.after.push(() => { const v = document.getElementById('view'); if (v) word(v); });
+  HOOK.sheetAfter.push(({ sh }) => { if (sh && sh.el) word(sh.el); });
+
+  /* 9. Search results highlight what you typed, at the start of each matching word */
+  const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const _pfl = paintFollowList;
+  paintFollowList = async function (tok) {
+    const r = await _pfl.apply(this, arguments);
+    const q = norm(UI.q).trim(); if (!q) return r;
+    const toks = q.split(/[^a-z0-9]+/).filter(Boolean);
+    document.querySelectorAll('#flist .tb > span:not(.star):not([data-hl])').forEach(sp => {
+      sp.dataset.hl = '1';
+      const text = sp.textContent, low = norm(text);
+      const marks = [];
+      for (const k of toks) { const m = new RegExp('(^|[^a-z0-9])(' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')').exec(low); if (m) marks.push([m.index + m[1].length, k.length]); }
+      if (!marks.length || low.length !== text.length) return;            // accents changed the length: leave as is
+      marks.sort((a, b) => a[0] - b[0]);
+      let out = '', at = 0;
+      for (const [i, n] of marks) { if (i < at) continue; out += esc(text.slice(at, i)) + '<mark class="ux-hl">' + esc(text.slice(i, i + n)) + '</mark>'; at = i + n; }
+      sp.innerHTML = out + esc(text.slice(at));
+    });
+    return r;
+  };
 })();
 
 const hot=window.claude&&window.claude.hot;
